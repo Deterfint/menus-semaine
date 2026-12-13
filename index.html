@@ -23,6 +23,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#181314);--ink:light-dark(#24171d,#f3ebe8);--mute:light-dark(#6c5f63,#b3a6a9);--paper:light-dark(#f6f2ef,#241d1f);--line:light-dark(#e5ddd8,#3b3134);--band:#3d1e3c;--mus:#f4b73b;--veg:light-dark(#2e8540,#6fc480);--fish:light-dark(#1d6aab,#74b1ea);--meat:light-dark(#c63f28,#f08a73);--warn:light-dark(#a85600,#f2a54a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
@@ -94,6 +95,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .alerts li::before{content:"";position:absolute;left:0;top:18px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .alerts li.good::before{background:var(--veg)}
 .note{font-size:14px;color:var(--mute)}
+.vg.k-p button,.vg.k-b button{background:var(--paper);border-color:var(--line);color:var(--ink)}
 .tag.vt{background:color-mix(in srgb,var(--veg) 14%,var(--bg));color:var(--veg)}
 .vgf{border:0;padding:0;margin:0}.vgf legend{font-size:14px;font-weight:600;color:var(--mute);padding:0;margin-bottom:6px}
 .vg{display:flex;flex-wrap:wrap;gap:6px}
@@ -244,11 +246,19 @@ const MEALS={midi:'Midi',soir:'Soir'};
 const PROT={'légumineuses':'vege','œufs':'vege','fromage':'vege','tofu':'vege','légumes seuls':'vege','poisson':'poisson','volaille':'viande','viande rouge':'viande','porc':'viande'};
 const TYPE={vege:'Végétarien',poisson:'Poisson',viande:'Viande'};
 const BASES=['blé / épeautre / orge','boulgour','crêpes / galettes','gnocchis','nouilles asiatiques','pain','pâte à pizza','pâte à tarte','pâtes','patate douce','polenta','pommes de terre','quinoa','riz','semoule / céréales','tortillas / wraps','aucune'];
-const typeOf=d=>PROT[d.p]||'vege';
-const isRed=d=>d.p==='viande rouge'||d.p==='porc';
+/* proteins and starches: several per recipe (ps, bs); older recipes have one (p, b) */
+const prots=d=>Array.isArray(d.ps)?d.ps:(d.p?[d.p]:[]);
+const bases=d=>Array.isArray(d.bs)?d.bs:(d.b&&d.b!=='aucune'?[d.b]:[]);
+const protType=p=>PROT[p]||(S.settings.xp||{})[p]||'vege';
+const protList=()=>[...new Set([...Object.keys(PROT),...Object.keys(S.settings.xp||{})])].sort((a,b)=>a.localeCompare(b,'fr'));
+const baseList=()=>[...new Set([...BASES.filter(b=>b!=='aucune'),...(S.settings.xb||[])])].sort((a,b)=>a.localeCompare(b,'fr'));
+const typeOf=d=>{const t=prots(d).map(protType);return t.includes('viande')?'viande':t.includes('poisson')?'poisson':'vege'};
+const isRed=d=>prots(d).some(p=>p==='viande rouge'||p==='porc');
+const isLeg=d=>prots(d).includes('légumineuses');
 /* vegetables: [keyword in an ingredient, name shown] — onions and garlic are aromatics, not counted */
 const VEGK=[['chou-fleur','chou-fleur'],['mange-tout','pois mange-tout'],['haricots verts','haricots verts'],['petits pois','petits pois'],['carotte','carottes'],['courgette','courgettes'],['poireau','poireaux'],['brocoli','brocoli'],['épinard','épinards'],['tomate','tomates'],['poivron','poivrons'],['champignon','champignons'],['chou','chou'],['salade','salade'],['concombre','concombre'],['aubergine','aubergines'],['courge','courge'],['potiron','courge'],['céleri','céleri'],['fenouil','fenouil'],['betterave','betteraves'],['asperge','asperges'],['avocat','avocat'],['maïs','maïs'],['radis','radis'],['artichaut','artichauts'],['navet','navets'],['patate douce','patate douce']];
 const VEGLIST=[...new Set(VEGK.map(v=>v[1]))].sort((a,b)=>a.localeCompare(b,'fr'));
+const vegList=()=>[...new Set([...VEGLIST,...(S.settings.xv||[])])].sort((a,b)=>a.localeCompare(b,'fr'));
 const detectVeg=ing=>[...new Set((ing||[]).flatMap(g=>{const n=g.n.toLowerCase();const k=VEGK.find(([w])=>n.includes(w));return k?[k[1]]:[]}))];
 const vegs=d=>Array.isArray(d.lg)?d.lg:detectVeg(d.ing);
 const hasVeg=d=>Array.isArray(d.lg)?d.lg.length>0:!!d.v;
@@ -370,14 +380,14 @@ function weeksAgo(id,k){
 function analyze(k,skip){
   const ms=weekMeals(k,skip),ds=ms.filter(x=>x.d);
   const c={n:ds.length,planned:ms.length,vege:0,poisson:0,viande:0,rouge:0,leg:0,legumes:0,bases:{},vg:{}};
-  for(const x of ds){c[typeOf(x.d)]++;if(isRed(x.d))c.rouge++;if(x.d.p==='légumineuses')c.leg++;if(hasVeg(x.d))c.legumes++;for(const v of vegs(x.d))c.vg[v]=(c.vg[v]||0)+1;if(x.d.b&&x.d.b!=='aucune')c.bases[x.d.b]=(c.bases[x.d.b]||0)+1}
+  for(const x of ds){c[typeOf(x.d)]++;if(isRed(x.d))c.rouge++;if(isLeg(x.d))c.leg++;if(hasVeg(x.d))c.legumes++;for(const v of vegs(x.d))c.vg[v]=(c.vg[v]||0)+1;for(const b of bases(x.d))c.bases[b]=(c.bases[b]||0)+1}
   const al=[],seen={};
   for(const x of ds)seen[x.d.id]=(seen[x.d.id]||0)+1;
   for(const id in seen)if(seen[id]>1)al.push(`${S.dishes[id].n} est prévu ${seen[id]} fois.`);
   for(const b in c.bases)if(c.bases[b]>=3)al.push(`Beaucoup de ${b} : ${c.bases[b]} repas.`);
   for(const v in c.vg)if(c.vg[v]>=3)al.push(`${cap(v)} dans ${c.vg[v]} repas : varie les légumes.`);
   if(c.rouge>2)al.push(`Viande rouge ou porc ${c.rouge} fois : le repère est de 2 au maximum.`);
-  for(let i=0;i<6;i++){const a=new Set(ds.filter(x=>x.i===i).map(x=>x.d.b)),b=ds.filter(x=>x.i===i+1).map(x=>x.d.b).find(v=>v!=='aucune'&&a.has(v));if(b)al.push(`${cap(b)} deux jours de suite (${DAYS[i].toLowerCase()} et ${DAYS[i+1].toLowerCase()}).`)}
+  for(let i=0;i<6;i++){const a=new Set(ds.filter(x=>x.i===i).flatMap(x=>bases(x.d))),b=ds.filter(x=>x.i===i+1).flatMap(x=>bases(x.d)).find(v=>a.has(v));if(b)al.push(`${cap(b)} deux jours de suite (${DAYS[i].toLowerCase()} et ${DAYS[i+1].toLowerCase()}).`)}
   const lw=[...new Set(ds.filter(x=>weeksAgo(x.d.id,k)===1).map(x=>x.d.n))];
   if(lw.length)al.push(`Déjà au menu la semaine dernière : ${lw.join(', ')}.`);
   const nv=ds.filter(x=>!hasVeg(x.d)).map(x=>x.d.n);
@@ -389,11 +399,11 @@ function score(d,A,i,k){
   if(A.ds.some(x=>x.d.id===d.id)){s-=6;why.push('déjà au menu cette semaine')}
   if(t==='vege'&&A.c.vege<S.settings.veg){s+=2;why.push("aide à atteindre l'objectif végé")}
   if(t==='poisson'&&A.c.poisson===0){s+=3;why.push('pas encore de poisson')}
-  if(d.p==='légumineuses'&&A.c.leg===0){s+=2;why.push('pas encore de légumineuses')}
+  if(isLeg(d)&&A.c.leg===0){s+=2;why.push('pas encore de légumineuses')}
   if(t==='viande'&&A.c.viande>=3){s-=3;why.push('déjà 3 repas avec viande')}
   if(isRed(d)&&A.c.rouge>=2){s-=3;why.push('assez de viande rouge')}
-  const nb=A.c.bases[d.b]||0;if(d.b!=='aucune'&&nb>=2){s-=2;why.push(`déjà ${nb} fois ${d.b}`)}
-  if(d.b!=='aucune'&&A.ds.some(x=>Math.abs(x.i-i)===1&&x.d.b===d.b)){s-=1;why.push('même féculent la veille ou le lendemain')}
+  const fb=bases(d).find(b=>(A.c.bases[b]||0)>=2);if(fb){s-=2;why.push(`déjà ${A.c.bases[fb]} fois ${fb}`)}
+  if(A.ds.some(x=>Math.abs(x.i-i)===1&&bases(x.d).some(b=>bases(d).includes(b)))){s-=1;why.push('même féculent la veille ou le lendemain')}
   if(!hasVeg(d)){s-=1;why.push('peu de légumes')}
   const nvg=vegs(d).filter(v=>!A.c.vg[v]);if(nvg.length&&A.c.n){s+=1;why.push('apporte '+nvg.slice(0,2).join(' et '))}
   const rvg=vegs(d).filter(v=>(A.c.vg[v]||0)>=2);if(rvg.length){s-=1;why.push(`déjà assez de ${rvg[0]}`)}
@@ -427,7 +437,7 @@ function slotHTML(w,i,m){
   const d=S.dishes[s.d];
   if(!d)return`<button class="slot" data-slot="${key}">${ml}<span class="nm">Recette supprimée</span></button>`;
   const t=typeOf(d);
-  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="meta">${esc(d.b==='aucune'?d.p:d.b)}</span></button>`;
+  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="meta">${esc((bases(d).length?bases(d):prots(d)).join(', '))}</span></button>`;
 }
 function renderWeek(){
   const st=S.settings,w=wk(cur),mon=fromKey(cur),today=keyOf(new Date());
@@ -456,10 +466,10 @@ function renderWeek(){
 function renderRecipes(){
   const q=norm(rf.q);
   $('#rf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===rf.t));
-  const list=Object.values(S.dishes).filter(d=>(rf.t==='all'||typeOf(d)===rf.t)&&(!q||norm(d.n+' '+d.p+' '+d.b+' '+vegs(d).join(' ')+' '+(d.ing||[]).map(g=>g.n).join(' ')).includes(q))).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+  const list=Object.values(S.dishes).filter(d=>(rf.t==='all'||typeOf(d)===rf.t)&&(!q||norm(d.n+' '+prots(d).join(' ')+' '+bases(d).join(' ')+' '+vegs(d).join(' ')+' '+(d.ing||[]).map(g=>g.n).join(' ')).includes(q))).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
   $('#exnote').hidden=!Object.keys(S.dishes).some(id=>id.startsWith('ex'));
   const nk=keyOf(addDays(fromKey(thisWeek()),7));
-  $('#cards').innerHTML=list.length?list.map(d=>{const t=typeOf(d),w=weeksAgo(d.id,nk),ago=w===null?null:w-1;return`<button class="card" data-rec="${esc(d.id)}"><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="serif">${esc(d.n)}</span><span class="meta">${esc(cap(d.p))} · ${esc(d.b)}${d.t?` · ${esc(d.t)} min`:''}</span>${vegs(d).length?`<span class="meta c-vege">${esc(cap(vegs(d).join(', ')))}</span>`:''}<span class="meta">${ago===null?'Jamais planifié':ago===0?'Au menu cette semaine':`Dernière fois il y a ${ago} sem.`}</span></button>`}).join(''):`<p class="note">${Object.keys(S.dishes).length?'Aucune recette ne correspond.':'Aucune recette pour l\'instant : crée la première avec « Nouvelle recette ».'}</p>`;
+  $('#cards').innerHTML=list.length?list.map(d=>{const t=typeOf(d),w=weeksAgo(d.id,nk),ago=w===null?null:w-1;return`<button class="card" data-rec="${esc(d.id)}"><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="serif">${esc(d.n)}</span><span class="meta">${esc(cap(prots(d).join(', ')||'sans protéine'))} · ${esc(bases(d).join(', ')||'sans féculent')}${d.t?` · ${esc(d.t)} min`:''}</span>${vegs(d).length?`<span class="meta c-vege">${esc(cap(vegs(d).join(', ')))}</span>`:''}<span class="meta">${ago===null?'Jamais planifié':ago===0?'Au menu cette semaine':`Dernière fois il y a ${ago} sem.`}</span></button>`}).join(''):`<p class="note">${Object.keys(S.dishes).length?'Aucune recette ne correspond.':'Aucune recette pour l\'instant : crée la première avec « Nouvelle recette ».'}</p>`;
 }
 function shopItems(k){
   const map={},ppl=S.settings.people;
@@ -508,14 +518,14 @@ function openPicker(slot){
 function drawPickList(){
   const i=+pk.slot.split('-')[0],A=analyze(cur,pk.slot),q=norm(pk.q),cs=wk(cur).slots[pk.slot];
   const list=Object.values(S.dishes).filter(d=>(pk.t==='all'||typeOf(d)===pk.t)&&(!q||norm(d.n).includes(q))).map(d=>({d,...score(d,A,i,cur)})).sort((a,b)=>b.s-a.s||a.d.n.localeCompare(b.d.n,'fr'));
-  $('#pl').innerHTML=list.length?list.map((o,j)=>{const t=typeOf(o.d),top=j<3&&o.s>0&&!q;return`<button class="po${top?' top':''}" data-pick="${esc(o.d.id)}"><span><span class="serif">${esc(o.d.n)}</span>${cs&&cs.d===o.d.id?' <span class="meta">(choisi)</span>':''}</span>${top?'<span class="sug">Suggéré</span>':`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span>`}<span class="why">${top?TYPE[t]+' · ':''}${esc(o.why.slice(0,3).join(' · ')||o.d.b)}</span></button>`}).join(''):'<p class="note">Aucun plat. Ajoute des recettes dans l\'onglet Recettes, ou écris un repas libre ci-dessous.</p>';
+  $('#pl').innerHTML=list.length?list.map((o,j)=>{const t=typeOf(o.d),top=j<3&&o.s>0&&!q;return`<button class="po${top?' top':''}" data-pick="${esc(o.d.id)}"><span><span class="serif">${esc(o.d.n)}</span>${cs&&cs.d===o.d.id?' <span class="meta">(choisi)</span>':''}</span>${top?'<span class="sug">Suggéré</span>':`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span>`}<span class="why">${top?TYPE[t]+' · ':''}${esc(o.why.slice(0,3).join(' · ')||bases(o.d).join(', '))}</span></button>`}).join(''):'<p class="note">Aucun plat. Ajoute des recettes dans l\'onglet Recettes, ou écris un repas libre ci-dessous.</p>';
 }
 function openRecipe(id){
   const d=S.dishes[id];if(!d)return;
   pk.slot=null;
   const ppl=S.settings.people,f=ppl/(d.s||4),t=typeOf(d);
   const steps=(d.st||'').split('\n').map(s=>s.trim()).filter(Boolean);
-  dc.innerHTML=head(esc(d.n),`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]} · ${esc(d.p)} · ${esc(d.b)}${d.t?` · ${esc(d.t)} min`:''}</span>`)+
+  dc.innerHTML=head(esc(d.n),`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]} · ${esc(prots(d).join(', '))}${bases(d).length?' · '+esc(bases(d).join(', ')):''}${d.t?` · ${esc(d.t)} min`:''}</span>`)+
     (vegs(d).length?`<div class="vg ro" style="margin-top:12px">${vegs(d).map(v=>`<span>${esc(cap(v))}</span>`).join('')}</div>`:'<p class="note" style="margin:10px 0 0">Aucun légume indiqué.</p>')+
     `<h3 style="margin:18px 0 0;font-size:20px">Ingrédients pour ${ppl} personnes</h3><p class="note" style="margin:2px 0 0">Recette de base pour ${esc(d.s||4)}, quantités recalculées.</p>`+
     `<ul class="ing">${(d.ing||[]).map(g=>`<li><span class="q">${esc(ingScaled(g,f))}</span><span>${esc(g.n)}</span></li>`).join('')}</ul>`+
@@ -524,30 +534,43 @@ function openRecipe(id){
   show();
 }
 function openEditor(id){
-  const d=id?S.dishes[id]:{n:'',p:'légumineuses',b:'riz',v:true,t:30,s:4,ing:[],st:''};
+  const d=id?S.dishes[id]:{n:'',ps:[],bs:[],lg:[],t:30,s:4,ing:[],st:''};
   pk.slot=null;
   const opt=(arr,v)=>(v&&!arr.includes(v)?[v,...arr]:arr).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
   dc.innerHTML=head(id?'Modifier la recette':'Nouvelle recette')+
   `<form class="form" id="ef" data-id="${esc(id||'')}">
     <label class="w">Nom du plat<input id="en" required value="${esc(d.n)}"></label>
-    <label>Protéine principale<select id="ep">${opt(Object.keys(PROT),d.p)}</select></label>
-    <label>Féculent<select id="eb">${opt(BASES,d.b)}</select></label>
     <label>Temps (min)<input type="number" id="et" min="0" value="${esc(d.t||'')}"></label>
     <label>Portions de la recette<input type="number" id="es" min="1" value="${esc(d.s||4)}"></label>
-    <div class="w vgf"><label for="evs">Légumes présents</label>
-      <div class="row" style="margin:4px 0 8px"><select id="evs" style="flex:1 1 12em"><option value="">Ajouter un légume…</option>${VEGLIST.map(v=>`<option value="${esc(v)}">${esc(cap(v))}</option>`).join('')}<option value="__autre">Autre…</option></select><input id="evx" hidden placeholder="Nom du légume, puis Entrée" aria-label="Autre légume" style="flex:1 1 12em"><button type="button" class="btn" data-act="detveg">Repérer dans les ingrédients</button></div>
-      <div class="vg" id="evg">${vegs(d).map(v=>`<button type="button" data-veg="${esc(v)}" aria-label="Retirer ${esc(v)}">${esc(cap(v))} <span aria-hidden="true">×</span></button>`).join('')}</div>
-      <p class="note" id="evn" style="margin:6px 0 0"${vegs(d).length?' hidden':''}>Aucun légume choisi.</p></div>
+    ${multiField('p','Protéines',protList(),prots(d))}
+    ${multiField('b','Féculents',baseList(),bases(d))}
+    ${multiField('v','Légumes présents',vegList(),vegs(d),'<button type="button" class="btn" data-act="detveg">Repérer dans les ingrédients</button>')}
     <label class="w">Ingrédients, un par ligne<textarea id="ei" rows="8" placeholder="400 g pâtes&#10;2 gousses ail&#10;1 oignon&#10;sel, poivre">${esc((d.ing||[]).map(ingText).join('\n'))}</textarea></label>
     <label class="w">Préparation, une étape par ligne<textarea id="est" rows="6">${esc(d.st||'')}</textarea></label>
-    <p class="note w" style="margin:0">Le type (végétarien, poisson, viande) découle de la protéine principale.</p>
+    <p class="note w" style="margin:0">Le type découle des protéines : viande si l'une est de la viande, sinon poisson, sinon végétarien. Les éléments ajoutés avec « Autre… » restent dans les listes pour toute la famille.</p>
     <div class="w row"><button class="btn p">Enregistrer</button><button type="button" class="btn" data-act="${id?'rec':'close'}" data-id="${esc(id||'')}">Annuler</button></div>
   </form>`;
   show();$('#en').focus();
 }
 
-function pressVeg(list){const box=$('#evg');for(const v of list){if([...box.children].some(x=>x.dataset.veg===v))continue;const b=document.createElement('button');b.type='button';b.dataset.veg=v;b.setAttribute('aria-label','Retirer '+v);b.textContent=cap(v)+' ';const x=document.createElement('span');x.setAttribute('aria-hidden','true');x.textContent='×';b.appendChild(x);box.appendChild(b)}$('#evn').hidden=!!box.children.length}
-function addOther(){const i=$('#evx'),v=i.value.trim().toLowerCase();if(v)pressVeg([v]);i.value='';i.hidden=true}
+const chip=(k,v)=>`<button type="button" data-chip="${k}" data-val="${esc(v)}" aria-label="Retirer ${esc(v)}">${esc(cap(v))} <span aria-hidden="true">×</span></button>`;
+function multiField(k,label,list,vals,extra){
+  return `<div class="w vgf"><label for="s-${k}">${label}</label>
+      <div class="row" style="margin:4px 0 8px"><select id="s-${k}" style="flex:1 1 12em"><option value="">Ajouter…</option>${list.map(v=>`<option value="${esc(v)}">${esc(cap(v))}</option>`).join('')}<option value="__autre">Autre…</option></select>${extra||''}</div>
+      <div class="row" id="o-${k}" hidden style="margin:0 0 8px">${k==='p'?'<select id="xt-p" aria-label="Type de protéine" style="flex:0 1 9em"><option value="vege">Végétale</option><option value="poisson">Poisson</option><option value="viande">Viande</option></select>':''}<input id="x-${k}" placeholder="Nouvel élément" aria-label="Nouvel élément : ${label}" style="flex:1 1 11em"><button type="button" class="btn" data-act="addx" data-k="${k}">Ajouter à la liste</button></div>
+      <div class="vg k-${k}" id="g-${k}">${vals.map(v=>chip(k,v)).join('')}</div>
+      <p class="note" id="n-${k}" style="margin:6px 0 0"${vals.length?' hidden':''}>Rien de choisi.</p></div>`;
+}
+function addChips(k,list){const box=$('#g-'+k);for(const v of list){if(![...box.children].some(x=>x.dataset.val===v))box.insertAdjacentHTML('beforeend',chip(k,v))}$('#n-'+k).hidden=!!box.children.length}
+const chipVals=k=>[...document.querySelectorAll(`#g-${k} [data-chip]`)].map(b=>b.dataset.val);
+function addOther(k){
+  const i=$('#x-'+k),v=i.value.trim().toLowerCase();if(!v)return;
+  if(k==='p'&&!protList().includes(v))setSettings({xp:{...(S.settings.xp||{}),[v]:$('#xt-p').value}});
+  if(k==='b'&&!baseList().includes(v))setSettings({xb:[...(S.settings.xb||[]),v]});
+  if(k==='v'&&!vegList().includes(v))setSettings({xv:[...(S.settings.xv||[]),v]});
+  const sel=$('#s-'+k);if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=cap(v);sel.insertBefore(o,sel.lastElementChild)}
+  addChips(k,[v]);i.value='';$('#o-'+k).hidden=true;
+}
 /* events */
 $('#prev').onclick=()=>{cur=keyOf(addDays(fromKey(cur),-7));render()};
 $('#next').onclick=()=>{cur=keyOf(addDays(fromKey(cur),7));render()};
@@ -578,11 +601,12 @@ $('#start').addEventListener('click',e=>{const a=e.target.closest('[data-act]');
 dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
   const p=e.target.closest('[data-pick]');if(p){setSlot(pk.slot,{d:p.dataset.pick});dlg.close();return}
   const f=e.target.closest('[data-pt]');if(f){pk.t=f.dataset.pt;$('#pt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===f));drawPickList();return}
-  const vb=e.target.closest('[data-veg]');if(vb){vb.remove();$('#evn').hidden=!!$('#evg').children.length;return}
+  const ch=e.target.closest('[data-chip]');if(ch){const k=ch.dataset.chip;ch.remove();$('#n-'+k).hidden=!!$('#g-'+k).children.length;return}
   const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id;
   switch(a.dataset.act){
     case'close':dlg.close();break;
-    case'detveg':{const f=detectVeg($('#ei').value.split('\n').map(x=>x.trim()).filter(Boolean).map(parseIng));pressVeg(f);break}
+    case'detveg':{const f=detectVeg($('#ei').value.split('\n').map(x=>x.trim()).filter(Boolean).map(parseIng));addChips('v',f);break}
+    case'addx':addOther(a.dataset.k);break;
     case'clear':setSlot(pk.slot,null);dlg.close();break;
     case'rec':id?openRecipe(id):dlg.close();break;
     case'edit':openEditor(id);break;
@@ -596,10 +620,10 @@ dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
 });
 dlg.addEventListener('close',()=>{pk.slot=null});
 dc.addEventListener('change',e=>{
-  if(e.target.id==='evs'){const v=e.target.value;e.target.value='';if(v==='__autre'){$('#evx').hidden=false;$('#evx').focus()}else if(v)pressVeg([v])}
-  else if(e.target.id==='evx')addOther();
+  const m=e.target.id.match(/^s-([pbv])$/);
+  if(m){const k=m[1],v=e.target.value;e.target.value='';if(v==='__autre'){$('#o-'+k).hidden=false;$('#x-'+k).focus()}else if(v)addChips(k,[v])}
 });
-dc.addEventListener('keydown',e=>{if(e.target.id==='evx'&&e.key==='Enter'){e.preventDefault();addOther()}});
+dc.addEventListener('keydown',e=>{const m=e.target.id.match(/^x-([pbv])$/);if(m&&e.key==='Enter'){e.preventDefault();addOther(m[1])}});
 dc.addEventListener('input',e=>{if(e.target.id==='pq'){pk.q=e.target.value;drawPickList()}});
 dc.addEventListener('submit',e=>{
   e.preventDefault();
@@ -608,7 +632,7 @@ dc.addEventListener('submit',e=>{
   if(e.target.id==='ef'){
     const n=$('#en').value.trim();if(!n)return;
     const id=e.target.dataset.id||'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const d={id,n,p:$('#ep').value,b:$('#eb').value,lg:[...document.querySelectorAll('#evg [data-veg]')].map(b=>b.dataset.veg),t:+$('#et').value||0,s:+$('#es').value||4,ing:$('#ei').value.split('\n').map(s=>s.trim()).filter(Boolean).map(parseIng),st:$('#est').value.trim()};
+    const d={id,n,ps:chipVals('p'),bs:chipVals('b'),lg:chipVals('v'),t:+$('#et').value||0,s:+$('#es').value||4,ing:$('#ei').value.split('\n').map(s=>s.trim()).filter(Boolean).map(parseIng),st:$('#est').value.trim()};
     d.v=d.lg.length>0;putDish(d);openRecipe(id);
   }
 });
