@@ -27,7 +27,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 h1,h2,h3,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 header{background:#fbf4e8;color:var(--band);border-bottom:1px solid #eadfcd}
-.hero{display:block;width:100%;max-width:1344px;height:auto;margin:6px auto 0;aspect-ratio:1344/400}
+.hero{--s:.36;display:flex;align-items:flex-end;gap:clamp(8px,2vw,22px);padding-top:10px;overflow:hidden}
+.hero i{flex:none;width:calc(var(--w)*var(--s)*1px);height:calc(var(--h)*var(--s)*1px);background:url(bandeau.jpg) no-repeat;background-size:calc(1344px*var(--s)) auto;background-position:calc(var(--x)*var(--s)*-1px) calc(var(--y)*var(--s)*-1px)}
+@media(max-width:600px){.hero{--s:.3}}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:22px}
 h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0}
 .wknav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -154,7 +156,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
       </div>
     </div>
   </div>
-  <img class="hero" src="bandeau.jpg" alt="Illustration : ustensiles de cuisine et aliments souriants">
+  <div class="wrap"><div class="hero" role="img" aria-label="Petits dessins : robot de cuisine, farine, lait, bol de ramen, fraise et avocat"><i style="--x:18;--y:8;--w:196;--h:215"></i><i style="--x:218;--y:52;--w:170;--h:152"></i><i style="--x:400;--y:5;--w:174;--h:192"></i><i style="--x:628;--y:20;--w:80;--h:94"></i><i style="--x:704;--y:15;--w:116;--h:160"></i></div></div>
   <div class="wrap">
     <nav class="tabs" aria-label="Sections">
       <a href="#semaine" data-v="semaine">Semaine</a>
