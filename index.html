@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .vg{display:flex;flex-wrap:wrap;gap:6px}
 .vg button,.vg.ro span{border:1px solid var(--line);border-radius:20px;padding:6px 12px;min-height:40px;background:var(--bg);font-weight:600;font-size:14px;color:var(--mute)}
 .vg.ro span{min-height:0;padding:4px 10px;display:inline-flex;align-items:center}
-.vg button[aria-pressed=true],.vg.ro span{background:color-mix(in srgb,var(--veg) 16%,var(--bg));border-color:color-mix(in srgb,var(--veg) 55%,var(--bg));color:var(--veg)}
+.vg button,.vg.ro span{background:color-mix(in srgb,var(--veg) 16%,var(--bg));border-color:color-mix(in srgb,var(--veg) 55%,var(--bg));color:var(--veg)}
 @media(max-width:760px){.bal{grid-template-columns:minmax(0,1fr)}.mr{grid-template-columns:minmax(0,1fr) auto}.mr .track{grid-column:1/-1;grid-row:2}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;padding-bottom:44px}
 .card{text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:6px}
@@ -393,7 +393,7 @@ function score(d,A,i,k){
   if(t==='viande'&&A.c.viande>=3){s-=3;why.push('déjà 3 repas avec viande')}
   if(isRed(d)&&A.c.rouge>=2){s-=3;why.push('assez de viande rouge')}
   const nb=A.c.bases[d.b]||0;if(d.b!=='aucune'&&nb>=2){s-=2;why.push(`déjà ${nb} fois ${d.b}`)}
-  if(d.b!=='aucune'&&A.ds.some(x=>Math.abs(x.i-i)===1&&x.d.b===d.b)){s-=1;why.push('même accompagnement la veille ou le lendemain')}
+  if(d.b!=='aucune'&&A.ds.some(x=>Math.abs(x.i-i)===1&&x.d.b===d.b)){s-=1;why.push('même féculent la veille ou le lendemain')}
   if(!hasVeg(d)){s-=1;why.push('peu de légumes')}
   const nvg=vegs(d).filter(v=>!A.c.vg[v]);if(nvg.length&&A.c.n){s+=1;why.push('apporte '+nvg.slice(0,2).join(' et '))}
   const rvg=vegs(d).filter(v=>(A.c.vg[v]||0)>=2);if(rvg.length){s-=1;why.push(`déjà assez de ${rvg[0]}`)}
@@ -531,11 +531,13 @@ function openEditor(id){
   `<form class="form" id="ef" data-id="${esc(id||'')}">
     <label class="w">Nom du plat<input id="en" required value="${esc(d.n)}"></label>
     <label>Protéine principale<select id="ep">${opt(Object.keys(PROT),d.p)}</select></label>
-    <label>Accompagnement<select id="eb">${opt(BASES,d.b)}</select></label>
+    <label>Féculent<select id="eb">${opt(BASES,d.b)}</select></label>
     <label>Temps (min)<input type="number" id="et" min="0" value="${esc(d.t||'')}"></label>
     <label>Portions de la recette<input type="number" id="es" min="1" value="${esc(d.s||4)}"></label>
-    <fieldset class="w vgf"><legend>Légumes présents</legend><div class="vg" id="evg">${[...new Set([...VEGLIST,...vegs(d)])].sort((a,b)=>a.localeCompare(b,'fr')).map(v=>`<button type="button" data-veg="${esc(v)}" aria-pressed="${vegs(d).includes(v)}">${esc(cap(v))}</button>`).join('')}</div>
-      <div class="row" style="margin-bottom:0"><input id="evx" placeholder="Autre légume" aria-label="Autre légume" style="flex:1 1 10em"><button type="button" class="btn" data-act="addveg">Ajouter</button><button type="button" class="btn" data-act="detveg">Repérer dans les ingrédients</button></div></fieldset>
+    <div class="w vgf"><label for="evs">Légumes présents</label>
+      <div class="row" style="margin:4px 0 8px"><select id="evs" style="flex:1 1 12em"><option value="">Ajouter un légume…</option>${VEGLIST.map(v=>`<option value="${esc(v)}">${esc(cap(v))}</option>`).join('')}<option value="__autre">Autre…</option></select><input id="evx" hidden placeholder="Nom du légume, puis Entrée" aria-label="Autre légume" style="flex:1 1 12em"><button type="button" class="btn" data-act="detveg">Repérer dans les ingrédients</button></div>
+      <div class="vg" id="evg">${vegs(d).map(v=>`<button type="button" data-veg="${esc(v)}" aria-label="Retirer ${esc(v)}">${esc(cap(v))} <span aria-hidden="true">×</span></button>`).join('')}</div>
+      <p class="note" id="evn" style="margin:6px 0 0"${vegs(d).length?' hidden':''}>Aucun légume choisi.</p></div>
     <label class="w">Ingrédients, un par ligne<textarea id="ei" rows="8" placeholder="400 g pâtes&#10;2 gousses ail&#10;1 oignon&#10;sel, poivre">${esc((d.ing||[]).map(ingText).join('\n'))}</textarea></label>
     <label class="w">Préparation, une étape par ligne<textarea id="est" rows="6">${esc(d.st||'')}</textarea></label>
     <p class="note w" style="margin:0">Le type (végétarien, poisson, viande) découle de la protéine principale.</p>
@@ -544,7 +546,8 @@ function openEditor(id){
   show();$('#en').focus();
 }
 
-function pressVeg(list){const box=$('#evg');for(const v of list){let b=[...box.children].find(x=>x.dataset.veg===v);if(!b){b=document.createElement('button');b.type='button';b.dataset.veg=v;b.textContent=cap(v);box.appendChild(b)}b.setAttribute('aria-pressed','true')}}
+function pressVeg(list){const box=$('#evg');for(const v of list){if([...box.children].some(x=>x.dataset.veg===v))continue;const b=document.createElement('button');b.type='button';b.dataset.veg=v;b.setAttribute('aria-label','Retirer '+v);b.textContent=cap(v)+' ';const x=document.createElement('span');x.setAttribute('aria-hidden','true');x.textContent='×';b.appendChild(x);box.appendChild(b)}$('#evn').hidden=!!box.children.length}
+function addOther(){const i=$('#evx'),v=i.value.trim().toLowerCase();if(v)pressVeg([v]);i.value='';i.hidden=true}
 /* events */
 $('#prev').onclick=()=>{cur=keyOf(addDays(fromKey(cur),-7));render()};
 $('#next').onclick=()=>{cur=keyOf(addDays(fromKey(cur),7));render()};
@@ -575,11 +578,10 @@ $('#start').addEventListener('click',e=>{const a=e.target.closest('[data-act]');
 dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
   const p=e.target.closest('[data-pick]');if(p){setSlot(pk.slot,{d:p.dataset.pick});dlg.close();return}
   const f=e.target.closest('[data-pt]');if(f){pk.t=f.dataset.pt;$('#pt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===f));drawPickList();return}
-  const vb=e.target.closest('[data-veg]');if(vb){vb.setAttribute('aria-pressed',vb.getAttribute('aria-pressed')!=='true');return}
+  const vb=e.target.closest('[data-veg]');if(vb){vb.remove();$('#evn').hidden=!!$('#evg').children.length;return}
   const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id;
   switch(a.dataset.act){
     case'close':dlg.close();break;
-    case'addveg':{const v=$('#evx').value.trim().toLowerCase();if(v)pressVeg([v]);$('#evx').value='';break}
     case'detveg':{const f=detectVeg($('#ei').value.split('\n').map(x=>x.trim()).filter(Boolean).map(parseIng));pressVeg(f);break}
     case'clear':setSlot(pk.slot,null);dlg.close();break;
     case'rec':id?openRecipe(id):dlg.close();break;
@@ -593,6 +595,11 @@ dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
   }
 });
 dlg.addEventListener('close',()=>{pk.slot=null});
+dc.addEventListener('change',e=>{
+  if(e.target.id==='evs'){const v=e.target.value;e.target.value='';if(v==='__autre'){$('#evx').hidden=false;$('#evx').focus()}else if(v)pressVeg([v])}
+  else if(e.target.id==='evx')addOther();
+});
+dc.addEventListener('keydown',e=>{if(e.target.id==='evx'&&e.key==='Enter'){e.preventDefault();addOther()}});
 dc.addEventListener('input',e=>{if(e.target.id==='pq'){pk.q=e.target.value;drawPickList()}});
 dc.addEventListener('submit',e=>{
   e.preventDefault();
@@ -601,7 +608,7 @@ dc.addEventListener('submit',e=>{
   if(e.target.id==='ef'){
     const n=$('#en').value.trim();if(!n)return;
     const id=e.target.dataset.id||'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const d={id,n,p:$('#ep').value,b:$('#eb').value,lg:[...document.querySelectorAll('#evg [data-veg][aria-pressed=true]')].map(b=>b.dataset.veg),t:+$('#et').value||0,s:+$('#es').value||4,ing:$('#ei').value.split('\n').map(s=>s.trim()).filter(Boolean).map(parseIng),st:$('#est').value.trim()};
+    const d={id,n,p:$('#ep').value,b:$('#eb').value,lg:[...document.querySelectorAll('#evg [data-veg]')].map(b=>b.dataset.veg),t:+$('#et').value||0,s:+$('#es').value||4,ing:$('#ei').value.split('\n').map(s=>s.trim()).filter(Boolean).map(parseIng),st:$('#est').value.trim()};
     d.v=d.lg.length>0;putDish(d);openRecipe(id);
   }
 });
