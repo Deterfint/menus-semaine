@@ -243,7 +243,7 @@ const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const MEALS={midi:'Midi',soir:'Soir'};
 const PROT={'légumineuses':'vege','œufs':'vege','fromage':'vege','tofu':'vege','légumes seuls':'vege','poisson':'poisson','volaille':'viande','viande rouge':'viande','porc':'viande'};
 const TYPE={vege:'Végétarien',poisson:'Poisson',viande:'Viande'};
-const BASES=['pâtes','riz','pommes de terre','pain','semoule / céréales','pâte à tarte','aucune'];
+const BASES=['blé / épeautre / orge','boulgour','crêpes / galettes','gnocchis','nouilles asiatiques','pain','pâte à pizza','pâte à tarte','pâtes','patate douce','polenta','pommes de terre','quinoa','riz','semoule / céréales','tortillas / wraps','aucune'];
 const typeOf=d=>PROT[d.p]||'vege';
 const isRed=d=>d.p==='viande rouge'||d.p==='porc';
 /* vegetables: [keyword in an ingredient, name shown] — onions and garlic are aromatics, not counted */
@@ -526,7 +526,7 @@ function openRecipe(id){
 function openEditor(id){
   const d=id?S.dishes[id]:{n:'',p:'légumineuses',b:'riz',v:true,t:30,s:4,ing:[],st:''};
   pk.slot=null;
-  const opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  const opt=(arr,v)=>(v&&!arr.includes(v)?[v,...arr]:arr).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
   dc.innerHTML=head(id?'Modifier la recette':'Nouvelle recette')+
   `<form class="form" id="ef" data-id="${esc(id||'')}">
     <label class="w">Nom du plat<input id="en" required value="${esc(d.n)}"></label>
