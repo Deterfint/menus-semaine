@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#3d1e3c">
+<meta name="theme-color" content="#fbf4e8">
+<meta name="apple-mobile-web-app-title" content="Menus">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <title>Menus de la semaine</title>
 <meta name="claude:search" content="Planificateur de menus familiaux : on choisit un plat pour chaque repas de la semaine, on consulte et modifie les recettes, et la page signale l'équilibre (végétarien, poisson, viande, légumineuses, légumes, variété) et propose des plats pour combler les manques. Elle produit une liste de courses groupée par rayon, à copier dans l'app Bring. Tableau hebdomadaire coloré, comme un planning de cuisine aimanté sur le frigo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,17 +26,18 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
-header{background:var(--band);color:#fff}
+header{background:#fbf4e8;color:var(--band);border-bottom:1px solid #eadfcd}
+.hero{display:block;width:100%;max-width:1344px;height:auto;margin:6px auto 0;aspect-ratio:1344/400}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:22px}
 h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0}
 .wknav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .wknav b{font-weight:600;padding:0 6px}
-.ib{min-width:44px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:600;padding:0 14px}
-.ib:hover{background:rgba(255,255,255,.12)}
+.ib{min-width:44px;min-height:44px;border-radius:22px;border:1px solid rgba(61,30,60,.3);background:#fffaf2;color:var(--band);font-weight:600;padding:0 14px}
+.ib:hover{background:#f3e6d3}
 .hide-wk .wknav{visibility:hidden}
-nav.tabs{display:flex;gap:2px;margin-top:14px;overflow-x:auto}
-nav.tabs a{color:#fff;opacity:.78;text-decoration:none;padding:12px 14px 10px;border-bottom:3px solid transparent;font-weight:600;white-space:nowrap}
-nav.tabs a[aria-current]{opacity:1;border-color:var(--mus)}
+nav.tabs{display:flex;gap:2px;margin-top:4px;overflow-x:auto}
+nav.tabs a{color:var(--band);opacity:.72;text-decoration:none;padding:12px 14px 10px;border-bottom:3px solid transparent;font-weight:600;white-space:nowrap}
+nav.tabs a[aria-current]{opacity:1;border-color:var(--band)}
 main section{display:none}main section.on{display:block}
 .bar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding:18px 0}
 .f{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;font-weight:600}
@@ -148,6 +153,9 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
         <button class="ib" id="tw">Cette semaine</button>
       </div>
     </div>
+  </div>
+  <img class="hero" src="bandeau.jpg" alt="Illustration : ustensiles de cuisine et aliments souriants">
+  <div class="wrap">
     <nav class="tabs" aria-label="Sections">
       <a href="#semaine" data-v="semaine">Semaine</a>
       <a href="#recettes" data-v="recettes">Recettes</a>
