@@ -27,8 +27,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 h1,h2,h3,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 header{background:#fbf4e8;color:var(--band);border-bottom:1px solid #eadfcd}
-.mush{--s:.72;flex:none;width:calc(76px*var(--s));height:calc(80px*var(--s));background:url(bandeau.jpg) no-repeat;background-size:calc(1344px*var(--s)) auto;background-position:calc(-668px*var(--s)) calc(-302px*var(--s))}
-@media(max-width:600px){.mush{--s:.5}}
+.food{--H:60px;--x:668;--y:302;--w:76;--h:80;flex:none;width:calc(var(--w)/var(--h)*var(--H));height:var(--H);background:url(bandeau.jpg) no-repeat;background-size:calc(1344/var(--h)*var(--H)) auto;background-position:calc(var(--x)/var(--h)*var(--H)*-1) calc(var(--y)/var(--h)*var(--H)*-1)}
+@media(max-width:600px){.food{--H:42px}}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:22px}
 h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0}
 .wknav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -147,7 +147,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
   <div class="wrap">
     <div class="top">
       <h1>Menus de la semaine</h1>
-      <span class="mush" role="img" aria-label="Petit champignon souriant"></span>
+      <span class="food" id="food" role="img" aria-label="Champignon"></span>
       <div class="wknav">
         <button class="ib" id="prev" aria-label="Semaine précédente">‹</button>
         <b id="wl">Semaine</b>
@@ -388,6 +388,8 @@ function score(d,A,i,k){
   return{s,why};
 }
 
+/* weekly food drawing: [name, x, y, w, h] in bandeau.jpg */
+const FOODS=[['Champignon',668,302,76,80],['Fraise',628,20,80,94],['Tomate',762,192,94,94],['Carotte',701,172,52,128],['Sushi',442,236,94,96],['Onigiri',536,258,106,116],['Cupcake',203,230,90,146],['Gâteau',46,238,132,128],['Pancakes',995,145,134,104]];
 /* rendering */
 let view='semaine';
 const rf={q:'',t:'all'};
@@ -398,6 +400,8 @@ function render(){
   const mon=fromKey(cur);
   $('#wl').textContent=`${fmt(mon)} – ${fmt(addDays(mon,6))}`;
   $('#tw').hidden=cur===thisWeek();
+  const fd=FOODS[((Math.round(fromKey(cur)/6048e5)%FOODS.length)+FOODS.length)%FOODS.length],fe=$('#food');
+  ['x','y','w','h'].forEach((k,i)=>fe.style.setProperty('--'+k,fd[i+1]));fe.setAttribute('aria-label',fd[0]);
   if(view==='semaine')renderWeek();else if(view==='recettes')renderRecipes();else renderShop();
   if($('#dlg').open&&pk.slot&&$('#pl'))drawPickList();
 }
