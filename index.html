@@ -94,6 +94,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 .alerts li::before{content:"";position:absolute;left:0;top:18px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .alerts li.good::before{background:var(--veg)}
 .note{font-size:14px;color:var(--mute)}
+.tag.vt{background:color-mix(in srgb,var(--veg) 14%,var(--bg));color:var(--veg)}
+.vgf{border:0;padding:0;margin:0}.vgf legend{font-size:14px;font-weight:600;color:var(--mute);padding:0;margin-bottom:6px}
+.vg{display:flex;flex-wrap:wrap;gap:6px}
+.vg button,.vg.ro span{border:1px solid var(--line);border-radius:20px;padding:6px 12px;min-height:40px;background:var(--bg);font-weight:600;font-size:14px;color:var(--mute)}
+.vg.ro span{min-height:0;padding:4px 10px;display:inline-flex;align-items:center}
+.vg button[aria-pressed=true],.vg.ro span{background:color-mix(in srgb,var(--veg) 16%,var(--bg));border-color:color-mix(in srgb,var(--veg) 55%,var(--bg));color:var(--veg)}
 @media(max-width:760px){.bal{grid-template-columns:minmax(0,1fr)}.mr{grid-template-columns:minmax(0,1fr) auto}.mr .track{grid-column:1/-1;grid-row:2}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;padding-bottom:44px}
 .card{text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:6px}
@@ -240,6 +246,12 @@ const TYPE={vege:'Végétarien',poisson:'Poisson',viande:'Viande'};
 const BASES=['pâtes','riz','pommes de terre','pain','semoule / céréales','pâte à tarte','aucune'];
 const typeOf=d=>PROT[d.p]||'vege';
 const isRed=d=>d.p==='viande rouge'||d.p==='porc';
+/* vegetables: [keyword in an ingredient, name shown] — onions and garlic are aromatics, not counted */
+const VEGK=[['chou-fleur','chou-fleur'],['mange-tout','pois mange-tout'],['haricots verts','haricots verts'],['petits pois','petits pois'],['carotte','carottes'],['courgette','courgettes'],['poireau','poireaux'],['brocoli','brocoli'],['épinard','épinards'],['tomate','tomates'],['poivron','poivrons'],['champignon','champignons'],['chou','chou'],['salade','salade'],['concombre','concombre'],['aubergine','aubergines'],['courge','courge'],['potiron','courge'],['céleri','céleri'],['fenouil','fenouil'],['betterave','betteraves'],['asperge','asperges'],['avocat','avocat'],['maïs','maïs'],['radis','radis'],['artichaut','artichauts'],['navet','navets'],['patate douce','patate douce']];
+const VEGLIST=[...new Set(VEGK.map(v=>v[1]))].sort((a,b)=>a.localeCompare(b,'fr'));
+const detectVeg=ing=>[...new Set((ing||[]).flatMap(g=>{const n=g.n.toLowerCase();const k=VEGK.find(([w])=>n.includes(w));return k?[k[1]]:[]}))];
+const vegs=d=>Array.isArray(d.lg)?d.lg:detectVeg(d.ing);
+const hasVeg=d=>Array.isArray(d.lg)?d.lg.length>0:!!d.v;
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
@@ -357,17 +369,18 @@ function weeksAgo(id,k){
 }
 function analyze(k,skip){
   const ms=weekMeals(k,skip),ds=ms.filter(x=>x.d);
-  const c={n:ds.length,planned:ms.length,vege:0,poisson:0,viande:0,rouge:0,leg:0,legumes:0,bases:{}};
-  for(const x of ds){c[typeOf(x.d)]++;if(isRed(x.d))c.rouge++;if(x.d.p==='légumineuses')c.leg++;if(x.d.v)c.legumes++;if(x.d.b&&x.d.b!=='aucune')c.bases[x.d.b]=(c.bases[x.d.b]||0)+1}
+  const c={n:ds.length,planned:ms.length,vege:0,poisson:0,viande:0,rouge:0,leg:0,legumes:0,bases:{},vg:{}};
+  for(const x of ds){c[typeOf(x.d)]++;if(isRed(x.d))c.rouge++;if(x.d.p==='légumineuses')c.leg++;if(hasVeg(x.d))c.legumes++;for(const v of vegs(x.d))c.vg[v]=(c.vg[v]||0)+1;if(x.d.b&&x.d.b!=='aucune')c.bases[x.d.b]=(c.bases[x.d.b]||0)+1}
   const al=[],seen={};
   for(const x of ds)seen[x.d.id]=(seen[x.d.id]||0)+1;
   for(const id in seen)if(seen[id]>1)al.push(`${S.dishes[id].n} est prévu ${seen[id]} fois.`);
   for(const b in c.bases)if(c.bases[b]>=3)al.push(`Beaucoup de ${b} : ${c.bases[b]} repas.`);
+  for(const v in c.vg)if(c.vg[v]>=3)al.push(`${cap(v)} dans ${c.vg[v]} repas : varie les légumes.`);
   if(c.rouge>2)al.push(`Viande rouge ou porc ${c.rouge} fois : le repère est de 2 au maximum.`);
   for(let i=0;i<6;i++){const a=new Set(ds.filter(x=>x.i===i).map(x=>x.d.b)),b=ds.filter(x=>x.i===i+1).map(x=>x.d.b).find(v=>v!=='aucune'&&a.has(v));if(b)al.push(`${cap(b)} deux jours de suite (${DAYS[i].toLowerCase()} et ${DAYS[i+1].toLowerCase()}).`)}
   const lw=[...new Set(ds.filter(x=>weeksAgo(x.d.id,k)===1).map(x=>x.d.n))];
   if(lw.length)al.push(`Déjà au menu la semaine dernière : ${lw.join(', ')}.`);
-  const nv=ds.filter(x=>!x.d.v).map(x=>x.d.n);
+  const nv=ds.filter(x=>!hasVeg(x.d)).map(x=>x.d.n);
   if(nv.length)al.push(`Peu de légumes dans : ${[...new Set(nv)].join(', ')}. Pense à une salade ou une soupe.`);
   return{ms,ds,c,al};
 }
@@ -381,7 +394,9 @@ function score(d,A,i,k){
   if(isRed(d)&&A.c.rouge>=2){s-=3;why.push('assez de viande rouge')}
   const nb=A.c.bases[d.b]||0;if(d.b!=='aucune'&&nb>=2){s-=2;why.push(`déjà ${nb} fois ${d.b}`)}
   if(d.b!=='aucune'&&A.ds.some(x=>Math.abs(x.i-i)===1&&x.d.b===d.b)){s-=1;why.push('même accompagnement la veille ou le lendemain')}
-  if(!d.v){s-=1;why.push('peu de légumes')}
+  if(!hasVeg(d)){s-=1;why.push('peu de légumes')}
+  const nvg=vegs(d).filter(v=>!A.c.vg[v]);if(nvg.length&&A.c.n){s+=1;why.push('apporte '+nvg.slice(0,2).join(' et '))}
+  const rvg=vegs(d).filter(v=>(A.c.vg[v]||0)>=2);if(rvg.length){s-=1;why.push(`déjà assez de ${rvg[0]}`)}
   const ago=weeksAgo(d.id,k);
   if(ago===1){s-=3;why.push('mangé la semaine dernière')}
   else if(ago===null||ago>=4){s+=1;why.push(ago===null?'pas encore planifié':`pas mangé depuis ${ago} semaines`)}
@@ -433,17 +448,18 @@ function renderWeek(){
     row('Viande',c.viande,sc,Math.min(3,sc),`${c.viande} · 3 au plus`,c.viande<=3),
     row('dont rouge ou porc',c.rouge,sc,Math.min(2,sc),`${c.rouge} · 2 au plus`,c.rouge<=2),
     row('Légumineuses',c.leg,sc,Math.min(1,sc),`${c.leg} · au moins 1`,c.leg>=1),
-    row('Avec légumes',c.legumes,sc,sc,`${c.legumes} sur ${c.n} repas`,c.legumes===c.n)].join(''):'<p class="note">Choisis des plats pour voir l\'équilibre de la semaine.</p>';
-  $('#bases').innerHTML=Object.entries(c.bases).sort((a,b)=>b[1]-a[1]).map(([b,n])=>`<span class="tag">${esc(cap(b))} ×${n}</span>`).join('');
+    row('Avec légumes',c.legumes,sc,sc,`${c.legumes} sur ${c.n} repas`,c.legumes===c.n),
+    row('Légumes différents',Object.keys(c.vg).length,Math.max(c.n,5),Math.min(5,c.n),`${Object.keys(c.vg).length} · viser ${Math.min(5,c.n)} ou plus`,Object.keys(c.vg).length>=Math.min(5,c.n))].join(''):'<p class="note">Choisis des plats pour voir l\'équilibre de la semaine.</p>';
+  $('#bases').innerHTML=Object.entries(c.bases).sort((a,b)=>b[1]-a[1]).map(([b,n])=>`<span class="tag">${esc(cap(b))} ×${n}</span>`).join('')+Object.entries(c.vg).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<span class="tag vt">${esc(cap(v))}${n>1?' ×'+n:''}</span>`).join('');
   $('#alerts').innerHTML=A.al.length?A.al.map(a=>`<li>${esc(a)}</li>`).join(''):`<li class="good">${c.n?'Rien à signaler : la semaine est variée.':'Rien à signaler pour l\'instant.'}</li>`;
 }
 function renderRecipes(){
   const q=norm(rf.q);
   $('#rf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===rf.t));
-  const list=Object.values(S.dishes).filter(d=>(rf.t==='all'||typeOf(d)===rf.t)&&(!q||norm(d.n+' '+d.p+' '+d.b+' '+(d.ing||[]).map(g=>g.n).join(' ')).includes(q))).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+  const list=Object.values(S.dishes).filter(d=>(rf.t==='all'||typeOf(d)===rf.t)&&(!q||norm(d.n+' '+d.p+' '+d.b+' '+vegs(d).join(' ')+' '+(d.ing||[]).map(g=>g.n).join(' ')).includes(q))).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
   $('#exnote').hidden=!Object.keys(S.dishes).some(id=>id.startsWith('ex'));
   const nk=keyOf(addDays(fromKey(thisWeek()),7));
-  $('#cards').innerHTML=list.length?list.map(d=>{const t=typeOf(d),w=weeksAgo(d.id,nk),ago=w===null?null:w-1;return`<button class="card" data-rec="${esc(d.id)}"><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="serif">${esc(d.n)}</span><span class="meta">${esc(cap(d.p))} · ${esc(d.b)}${d.t?` · ${esc(d.t)} min`:''}</span><span class="meta">${ago===null?'Jamais planifié':ago===0?'Au menu cette semaine':`Dernière fois il y a ${ago} sem.`}</span></button>`}).join(''):`<p class="note">${Object.keys(S.dishes).length?'Aucune recette ne correspond.':'Aucune recette pour l\'instant : crée la première avec « Nouvelle recette ».'}</p>`;
+  $('#cards').innerHTML=list.length?list.map(d=>{const t=typeOf(d),w=weeksAgo(d.id,nk),ago=w===null?null:w-1;return`<button class="card" data-rec="${esc(d.id)}"><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="serif">${esc(d.n)}</span><span class="meta">${esc(cap(d.p))} · ${esc(d.b)}${d.t?` · ${esc(d.t)} min`:''}</span>${vegs(d).length?`<span class="meta c-vege">${esc(cap(vegs(d).join(', ')))}</span>`:''}<span class="meta">${ago===null?'Jamais planifié':ago===0?'Au menu cette semaine':`Dernière fois il y a ${ago} sem.`}</span></button>`}).join(''):`<p class="note">${Object.keys(S.dishes).length?'Aucune recette ne correspond.':'Aucune recette pour l\'instant : crée la première avec « Nouvelle recette ».'}</p>`;
 }
 function shopItems(k){
   const map={},ppl=S.settings.people;
@@ -500,6 +516,7 @@ function openRecipe(id){
   const ppl=S.settings.people,f=ppl/(d.s||4),t=typeOf(d);
   const steps=(d.st||'').split('\n').map(s=>s.trim()).filter(Boolean);
   dc.innerHTML=head(esc(d.n),`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]} · ${esc(d.p)} · ${esc(d.b)}${d.t?` · ${esc(d.t)} min`:''}</span>`)+
+    (vegs(d).length?`<div class="vg ro" style="margin-top:12px">${vegs(d).map(v=>`<span>${esc(cap(v))}</span>`).join('')}</div>`:'<p class="note" style="margin:10px 0 0">Aucun légume indiqué.</p>')+
     `<h3 style="margin:18px 0 0;font-size:20px">Ingrédients pour ${ppl} personnes</h3><p class="note" style="margin:2px 0 0">Recette de base pour ${esc(d.s||4)}, quantités recalculées.</p>`+
     `<ul class="ing">${(d.ing||[]).map(g=>`<li><span class="q">${esc(ingScaled(g,f))}</span><span>${esc(g.n)}</span></li>`).join('')}</ul>`+
     (steps.length?`<h3 style="margin:0;font-size:20px">Préparation</h3><ol class="steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'')+
@@ -517,7 +534,8 @@ function openEditor(id){
     <label>Accompagnement<select id="eb">${opt(BASES,d.b)}</select></label>
     <label>Temps (min)<input type="number" id="et" min="0" value="${esc(d.t||'')}"></label>
     <label>Portions de la recette<input type="number" id="es" min="1" value="${esc(d.s||4)}"></label>
-    <label class="w ck"><input type="checkbox" id="ev"${d.v?' checked':''}> Contient une bonne portion de légumes</label>
+    <fieldset class="w vgf"><legend>Légumes présents</legend><div class="vg" id="evg">${[...new Set([...VEGLIST,...vegs(d)])].sort((a,b)=>a.localeCompare(b,'fr')).map(v=>`<button type="button" data-veg="${esc(v)}" aria-pressed="${vegs(d).includes(v)}">${esc(cap(v))}</button>`).join('')}</div>
+      <div class="row" style="margin-bottom:0"><input id="evx" placeholder="Autre légume" aria-label="Autre légume" style="flex:1 1 10em"><button type="button" class="btn" data-act="addveg">Ajouter</button><button type="button" class="btn" data-act="detveg">Repérer dans les ingrédients</button></div></fieldset>
     <label class="w">Ingrédients, un par ligne<textarea id="ei" rows="8" placeholder="400 g pâtes&#10;2 gousses ail&#10;1 oignon&#10;sel, poivre">${esc((d.ing||[]).map(ingText).join('\n'))}</textarea></label>
     <label class="w">Préparation, une étape par ligne<textarea id="est" rows="6">${esc(d.st||'')}</textarea></label>
     <p class="note w" style="margin:0">Le type (végétarien, poisson, viande) découle de la protéine principale.</p>
@@ -526,6 +544,7 @@ function openEditor(id){
   show();$('#en').focus();
 }
 
+function pressVeg(list){const box=$('#evg');for(const v of list){let b=[...box.children].find(x=>x.dataset.veg===v);if(!b){b=document.createElement('button');b.type='button';b.dataset.veg=v;b.textContent=cap(v);box.appendChild(b)}b.setAttribute('aria-pressed','true')}}
 /* events */
 $('#prev').onclick=()=>{cur=keyOf(addDays(fromKey(cur),-7));render()};
 $('#next').onclick=()=>{cur=keyOf(addDays(fromKey(cur),7));render()};
@@ -556,9 +575,12 @@ $('#start').addEventListener('click',e=>{const a=e.target.closest('[data-act]');
 dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
   const p=e.target.closest('[data-pick]');if(p){setSlot(pk.slot,{d:p.dataset.pick});dlg.close();return}
   const f=e.target.closest('[data-pt]');if(f){pk.t=f.dataset.pt;$('#pt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===f));drawPickList();return}
+  const vb=e.target.closest('[data-veg]');if(vb){vb.setAttribute('aria-pressed',vb.getAttribute('aria-pressed')!=='true');return}
   const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id;
   switch(a.dataset.act){
     case'close':dlg.close();break;
+    case'addveg':{const v=$('#evx').value.trim().toLowerCase();if(v)pressVeg([v]);$('#evx').value='';break}
+    case'detveg':{const f=detectVeg($('#ei').value.split('\n').map(x=>x.trim()).filter(Boolean).map(parseIng));pressVeg(f);break}
     case'clear':setSlot(pk.slot,null);dlg.close();break;
     case'rec':id?openRecipe(id):dlg.close();break;
     case'edit':openEditor(id);break;
@@ -579,8 +601,8 @@ dc.addEventListener('submit',e=>{
   if(e.target.id==='ef'){
     const n=$('#en').value.trim();if(!n)return;
     const id=e.target.dataset.id||'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const d={id,n,p:$('#ep').value,b:$('#eb').value,v:$('#ev').checked,t:+$('#et').value||0,s:+$('#es').value||4,ing:$('#ei').value.split('\n').map(s=>s.trim()).filter(Boolean).map(parseIng),st:$('#est').value.trim()};
-    putDish(d);openRecipe(id);
+    const d={id,n,p:$('#ep').value,b:$('#eb').value,lg:[...document.querySelectorAll('#evg [data-veg][aria-pressed=true]')].map(b=>b.dataset.veg),t:+$('#et').value||0,s:+$('#es').value||4,ing:$('#ei').value.split('\n').map(s=>s.trim()).filter(Boolean).map(parseIng),st:$('#est').value.trim()};
+    d.v=d.lg.length>0;putDish(d);openRecipe(id);
   }
 });
 function route(){const h=location.hash.slice(1);view=['semaine','recettes','courses'].includes(h)?h:'semaine';render()}
