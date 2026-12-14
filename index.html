@@ -303,12 +303,14 @@ const LS='menus-semaine-v1';
 const CFG=window.MENUS_CONFIG||{};
 const SYNC=!!(CFG.url&&CFG.key);
 let fam=null;try{fam=localStorage.getItem(LS+'-fam')}catch(e){}
-{const m=location.hash.match(/^#k=([A-Za-z0-9_-]{16,})/);if(m){fam=m[1];try{localStorage.setItem(LS+'-fam',fam)}catch(e){}history.replaceState(null,'',location.pathname+'#semaine')}}
+let joined=false;{const m=location.hash.match(/^#k=([A-Za-z0-9_-]{16,})/);if(m){joined=m[1]!==fam;fam=m[1];try{localStorage.setItem(LS+'-fam',fam)}catch(e){}history.replaceState(null,'',location.pathname+'#semaine')}}
 const online=()=>SYNC&&!!fam;
 let loadedD=!online(),seq=0,pending=0;const dirty=new Set();
 const status=t=>{$('#st').textContent=t};
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S.dishes=o.dishes||{};S.weeks=o.weeks||{};S.settings={...DEF,...(o.settings||{})}}}catch(e){}
+/* joining a family: keep a copy and send this device's own recipes to the family instead of losing them */
+if(joined&&Object.keys(S.dishes).length){try{localStorage.setItem(LS+'-avant-famille',JSON.stringify(S))}catch(e){}for(const id of Object.keys(S.dishes))dirty.add('dishes/'+id)}
 const H=()=>{const h={apikey:CFG.key,'x-famille':fam,'Content-Type':'application/json'};if(!CFG.key.startsWith('sb_'))h.Authorization='Bearer '+CFG.key;return h};
 const api=(q,o={})=>fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/menus'+q,{...o,headers:{...H(),...(o.headers||{})}}).then(r=>{if(!r.ok)throw new Error('erreur '+r.status);return r.text()}).then(t=>t?JSON.parse(t):null);
 const docOf=path=>{const[c,id]=path.split('/');return c==='dishes'?S.dishes[id]:c==='weeks'?S.weeks[id]:S.settings};
