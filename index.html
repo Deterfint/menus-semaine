@@ -395,7 +395,7 @@ function rayon(n){n=n.toLowerCase();for(const[r,ks]of RAY)if(ks.some(k=>n.includ
 
 /* analysis */
 /* needs of one meal: on (to plan), n (people), veg (vegetarian), lo (leftovers to take away), lp (extra portions) */
-function cfgOf(w,key){const c=(w.cfg&&w.cfg[key])||{};return{on:c.on!==false,n:c.n||S.settings.people,veg:!!c.veg,lo:!!c.lo,lp:c.lp||1,own:!!c.n}}
+function cfgOf(w,key){const c=(w.cfg&&w.cfg[key])||{};return{on:c.on!==false,n:c.n||S.settings.people,veg:c.veg!==false,lo:!!c.lo,lp:c.lp||1,own:!!c.n}}
 function setCfg(slot,patch){const w=cloneWk(cur);w.cfg=w.cfg||{};w.cfg[slot]={...(w.cfg[slot]||{}),...patch};putWeek(cur,w)}
 const LO_EX=['ex01','ex02','ex04','ex05','ex06','ex07','ex10','ex13','ex14'];
 const isLo=d=>typeof d.lo==='boolean'?d.lo:LO_EX.includes(d.id);
@@ -463,7 +463,7 @@ function render(){
 function slotHTML(w,i,m){
   const key=i+'-'+m,s=w.slots&&w.slots[key],ml=S.settings.meals.length>1?`<span class="ml">${MEALS[m]}</span>`:'',c=cfgOf(w,key);
   if(!c.on)return`<button class="slot off" data-slot="${key}">${ml}<span>Pas de repas</span></button>`;
-  const bd=[c.own?`${c.n} pers.`:'',c.veg?'Végé':'',c.lo?'Restes':''].filter(Boolean);
+  const bd=[c.own?`${c.n} pers.`:'',c.veg?'':'Viande ou poisson',c.lo?'Restes':''].filter(Boolean);
   const bdg=bd.length?`<span class="bdgs">${bd.map(b=>`<span class="bdg">${b}</span>`).join('')}</span>`:'';
   if(!s)return`<button class="slot empty" data-slot="${key}">${ml}<span>+ Choisir</span>${bdg}</button>`;
   if(s.x)return`<button class="slot" data-slot="${key}">${ml}<span class="nm">${esc(s.x)}</span><span class="chip c-free"><span class="dot"></span>Hors recettes</span>${bdg}</button>`;
@@ -485,8 +485,8 @@ function renderWeek(){
     return`<tr class="${c.on?'':'offr'}"><th scope="row">${st.meals.length>1?dn.slice(0,3)+'. '+MEALS[m].toLowerCase():dn}</th><td><input type="checkbox" data-cs="${key}" data-cf="on" aria-label="${dn} ${MEALS[m]} : repas à prévoir"${c.on?' checked':''}></td><td><input type="number" min="1" max="30" data-cs="${key}" data-cf="n" value="${c.n}" aria-label="Personnes"${dis}></td><td><input type="checkbox" data-cs="${key}" data-cf="veg" aria-label="Végétarien"${c.veg?' checked':''}${dis}></td><td><span class="lo"><input type="checkbox" data-cs="${key}" data-cf="lo" aria-label="Restes à emporter"${c.lo?' checked':''}${dis}>${c.lo&&c.on?`<label>+<input type="number" min="1" max="10" data-cs="${key}" data-cf="lp" value="${c.lp}" aria-label="Portions en plus"> port.</label>`:''}</span></td></tr>`})).join('');
   const nOn=DAYS.reduce((a,_,i)=>a+st.meals.filter(m=>cfgOf(w,i+'-'+m).on).length,0);
   {const all=DAYS.flatMap((_,i)=>st.meals.map(m=>cfgOf(w,i+'-'+m))),on=all.filter(c=>c.on),pl=(n,a,b)=>n+' '+(n>1?b:a);
-   const parts=[all.length-on.length?pl(all.length-on.length,'sans repas','sans repas'):'',on.filter(c=>c.veg).length?pl(on.filter(c=>c.veg).length,'végétarien','végétariens'):'',on.filter(c=>c.lo).length?pl(on.filter(c=>c.lo).length,'avec restes','avec restes'):'',on.filter(c=>c.own).length?pl(on.filter(c=>c.own).length,'avec un autre nombre de personnes','avec un autre nombre de personnes'):''].filter(Boolean);
-   $('#nsum').textContent=parts.length?parts.join(' · '):'tous les repas à prévoir, '+st.people+' personnes';}
+   const parts=[all.length-on.length?pl(all.length-on.length,'sans repas','sans repas'):'',on.filter(c=>!c.veg).length?pl(on.filter(c=>!c.veg).length,'avec viande ou poisson possible','avec viande ou poisson possible'):'',on.filter(c=>c.lo).length?pl(on.filter(c=>c.lo).length,'avec restes','avec restes'):'',on.filter(c=>c.own).length?pl(on.filter(c=>c.own).length,'avec un autre nombre de personnes','avec un autre nombre de personnes'):''].filter(Boolean);
+   $('#nsum').textContent=parts.length?parts.join(' · '):'tous les repas végétariens, '+st.people+' personnes';}
   const A=analyze(cur),c=A.c,tot=nOn,sc=Math.max(c.n,1);
   $('#bsub').textContent=`${A.ms.length} repas planifiés sur ${tot}, dont ${c.n} avec une recette.`;
   const row=(l,v,max,tick,txt,ok)=>`<div class="mr"><b>${l}</b><div class="track"><i style="width:${Math.min(100,v/max*100)}%;background:${ok?'var(--veg)':'var(--warn)'}"></i>${tick!=null?`<u style="left:calc(${Math.min(100,tick/max*100)}% - 1px)"></u>`:''}</div><span class="mv ${ok?'ok':'no'}">${txt}</span></div>`;
