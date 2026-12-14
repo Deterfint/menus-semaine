@@ -349,7 +349,7 @@ async function pull(){
     const o={dishes:{},weeks:{},settings:{...DEF}};
     for(const r of rows){const[c,id]=r.path.split('/');if(c==='dishes')o.dishes[id]=r.data;else if(c==='weeks')o.weeks[id]=r.data;else if(r.path==='settings/main')o.settings={...DEF,...r.data}}
     if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;saveLocal()}
-    loadedD=true;addPack2();addPack3();addPack4();render();
+    loadedD=true;addPack2();addPack3();addPack4();addPack5();render();
     status('Menus partagés avec la famille · à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){if(!loadedD){loadedD=true;render()}status('Hors ligne : dernière version enregistrée sur cet appareil.')}
 }
@@ -794,12 +794,16 @@ const PACK4=[
 ['r403','Gratin dauphinois et salade','fromage','pommes de terre','salade',1,75,'1,2 kg pommes de terre|5 dl lait|2 dl crème|2 gousses ail|100 g gruyère|20 g beurre|1 pincée muscade|1 salade verte','Préchauffer le four à 180 °C et frotter un plat beurré avec une gousse d\'ail.|Éplucher les pommes de terre et les couper en fines rondelles.|Les cuire 10 min dans le lait et la crème avec l\'ail écrasé, sel, poivre et muscade.|Verser dans le plat, couvrir de gruyère râpé et cuire 45 min. Servir avec la salade.',''],
 ['r404','Spaghetti bolognaise végétarienne','viande végétale','pâtes','tomates|carottes|céleri',1,40,'400 g spaghetti|300 g haché végétal|1 oignon|1 carotte|1 branche de céleri|800 g tomates concassées|2 c. à s. huile d\'olive|50 g parmesan','Hacher oignon, carotte et céleri, les faire revenir 5 min dans l\'huile.|Ajouter le haché végétal et le dorer 5 min.|Verser les tomates, saler, poivrer et mijoter 20 min. Pour une simple sauce tomate, laisser de côté le haché.|Cuire les spaghetti et servir avec le parmesan.','r211'],
 ['r405','Risotto au safran','fromage','riz','salade',1,35,'320 g riz à risotto|1 oignon|1 l bouillon de légumes|1 dl vin blanc|1 sachet safran|60 g parmesan|30 g beurre|1 salade verte','Faire revenir l\'oignon haché, ajouter le riz et le nacrer 2 min.|Mouiller au vin blanc, puis ajouter le bouillon chaud louche par louche pendant 18 min.|Délayer le safran dans un peu de bouillon et l\'incorporer à mi-cuisson.|Hors du feu, ajouter beurre et parmesan. Servir avec la salade.','']];
-function addPack4(){
-  const packs=S.settings.packs||[];if(packs.includes('r4'))return;
-  for(const[id,n,p,b,v,lo,t,ing,st,near]of PACK4){if(S.dishes[id])continue;
+const PACK5=[
+['r501','Linguine aux edamames et pesto vert','légumineuses|fromage','pâtes','petits pois|salade',1,20,'400 g linguine|300 g edamames écossés surgelés|150 g petits pois surgelés|150 g pesto vert|50 g parmesan|1 citron|100 g roquette','Cuire les linguine à l\'eau salée, ajouter edamames et petits pois 4 min avant la fin.|Égoutter en gardant une tasse d\'eau de cuisson.|Mélanger avec le pesto, un peu d\'eau de cuisson et le zeste de citron.|Servir avec le parmesan et la roquette.','r211']];
+function addPack4(){addPackList('r4',PACK4)}
+function addPack5(){addPackList('r5',PACK5)}
+function addPackList(tag,list){
+  const packs=S.settings.packs||[];if(packs.includes(tag))return;
+  for(const[id,n,p,b,v,lo,t,ing,st,near]of list){if(S.dishes[id])continue;
     const lg=v?v.split('|'):[];
     S.dishes[id]={id,n,ps:p.split('|'),bs:b?b.split('|'):[],lg,v:lg.length>0,lo:!!lo,t,s:4,ing:ing.split('|').map(parseIng),st:st.split('|').join('\n'),near:near&&S.dishes[near]?[near]:[]};write('dishes/'+id)}
-  setSettings({packs:[...packs,'r4']});
+  setSettings({packs:[...packs,tag]});
 }
 function seed(){
   if(!ready())return;
@@ -808,7 +812,7 @@ function seed(){
   putWeek(cur,w);
 }
 $('#famb').addEventListener('click',openFamily);
-if(!online()){addPack2();addPack3();addPack4()}
+if(!online()){addPack2();addPack3();addPack4();addPack5()}
 route();
 }
 </script>
