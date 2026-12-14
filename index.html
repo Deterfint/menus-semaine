@@ -349,7 +349,7 @@ async function pull(){
     const o={dishes:{},weeks:{},settings:{...DEF}};
     for(const r of rows){const[c,id]=r.path.split('/');if(c==='dishes')o.dishes[id]=r.data;else if(c==='weeks')o.weeks[id]=r.data;else if(r.path==='settings/main')o.settings={...DEF,...r.data}}
     if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;saveLocal()}
-    loadedD=true;addPack2();addPack3();render();
+    loadedD=true;addPack2();addPack3();addPack4();render();
     status('Menus partagés avec la famille · à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){if(!loadedD){loadedD=true;render()}status('Hors ligne : dernière version enregistrée sur cet appareil.')}
 }
@@ -787,6 +787,20 @@ function addPack3(){
   const a=S.dishes.r219;if(a&&S.dishes.r203&&!nearOf(a).includes('r203')){S.dishes.r219={...a,near:[...(a.near||[]),'r203']};write('dishes/r219')}
   setSettings({packs:[...packs,'r3']});
 }
+/* recipe pack 4 (vegetarian), [id,n,prot,bases,veg,leftovers,min,ing,steps,near] */
+const PACK4=[
+['r401','Pizza margherita aux légumes','fromage','pâte à pizza','tomates|poivrons|champignons',0,35,'2 pâtes à pizza abaissées|300 g sauce tomate|2 mozzarellas|1 poivron|150 g champignons de Paris|1 c. à c. origan|2 c. à s. huile d\'olive|1 bouquet basilic','Préchauffer le four à 230 °C.|Étaler la sauce tomate sur les pâtes, ajouter la mozzarella en morceaux, le poivron en lanières et les champignons émincés.|Parsemer d\'origan, arroser d\'un filet d\'huile.|Cuire 12 à 15 min, ajouter le basilic à la sortie du four.','r210'],
+['r402','Soupe à la courge, pain et fromage','fromage','pain','courge|carottes',1,40,'1 kg courge butternut|2 carottes|1 oignon|1 l bouillon de légumes|1 dl crème|1 pain|200 g gruyère','Faire revenir l\'oignon haché 3 min.|Ajouter la courge et les carottes en dés, couvrir de bouillon et cuire 25 min.|Mixer avec la crème, saler et poivrer.|Servir avec le pain et le gruyère en tranches.','r220'],
+['r403','Gratin dauphinois et salade','fromage','pommes de terre','salade',1,75,'1,2 kg pommes de terre|5 dl lait|2 dl crème|2 gousses ail|100 g gruyère|20 g beurre|1 pincée muscade|1 salade verte','Préchauffer le four à 180 °C et frotter un plat beurré avec une gousse d\'ail.|Éplucher les pommes de terre et les couper en fines rondelles.|Les cuire 10 min dans le lait et la crème avec l\'ail écrasé, sel, poivre et muscade.|Verser dans le plat, couvrir de gruyère râpé et cuire 45 min. Servir avec la salade.',''],
+['r404','Spaghetti bolognaise végétarienne','viande végétale','pâtes','tomates|carottes|céleri',1,40,'400 g spaghetti|300 g haché végétal|1 oignon|1 carotte|1 branche de céleri|800 g tomates concassées|2 c. à s. huile d\'olive|50 g parmesan','Hacher oignon, carotte et céleri, les faire revenir 5 min dans l\'huile.|Ajouter le haché végétal et le dorer 5 min.|Verser les tomates, saler, poivrer et mijoter 20 min. Pour une simple sauce tomate, laisser de côté le haché.|Cuire les spaghetti et servir avec le parmesan.','r211'],
+['r405','Risotto au safran','fromage','riz','salade',1,35,'320 g riz à risotto|1 oignon|1 l bouillon de légumes|1 dl vin blanc|1 sachet safran|60 g parmesan|30 g beurre|1 salade verte','Faire revenir l\'oignon haché, ajouter le riz et le nacrer 2 min.|Mouiller au vin blanc, puis ajouter le bouillon chaud louche par louche pendant 18 min.|Délayer le safran dans un peu de bouillon et l\'incorporer à mi-cuisson.|Hors du feu, ajouter beurre et parmesan. Servir avec la salade.','']];
+function addPack4(){
+  const packs=S.settings.packs||[];if(packs.includes('r4'))return;
+  for(const[id,n,p,b,v,lo,t,ing,st,near]of PACK4){if(S.dishes[id])continue;
+    const lg=v?v.split('|'):[];
+    S.dishes[id]={id,n,ps:p.split('|'),bs:b?b.split('|'):[],lg,v:lg.length>0,lo:!!lo,t,s:4,ing:ing.split('|').map(parseIng),st:st.split('|').join('\n'),near:near&&S.dishes[near]?[near]:[]};write('dishes/'+id)}
+  setSettings({packs:[...packs,'r4']});
+}
 function seed(){
   if(!ready())return;
   for(const[id,n,p,b,v,t,ing,st]of SAMPLES){const d={id,n,p,b,v:!!v,lo:LO_EX.includes(id),t,s:4,ing:ing.split('|').map(parseIng),st:st.split('|').join('\n')};S.dishes[id]=d;write('dishes/'+id)}
@@ -794,7 +808,7 @@ function seed(){
   putWeek(cur,w);
 }
 $('#famb').addEventListener('click',openFamily);
-if(!online()){addPack2();addPack3()}
+if(!online()){addPack2();addPack3();addPack4()}
 route();
 }
 </script>
