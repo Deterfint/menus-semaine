@@ -423,7 +423,7 @@ const likesOf=d=>d.likes||{};
 const hearts=r=>r==null?'?':r===0?'♡':'♥'.repeat(r);
 const andList=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a.join('');
 function taste(d,who){const L=likesOf(d);let s=0;const fans=[],no=[];for(const m of who){const r=L[m];if(r==null)continue;if(r===0){s-=4;no.push(m)}else{s+=(r-1.5)*1.4;if(r>=2)fans.push(m)}}return{s,fans,no}}
-/* similar dishes (pizza / pinza): links are stored on one side, read on both */
+/* similar dishes (pizza / pinsa): links are stored on one side, read on both */
 const nearOf=d=>[...new Set([...(d.near||[]),...Object.values(S.dishes).filter(o=>(o.near||[]).includes(d.id)).map(o=>o.id)])].filter(id=>S.dishes[id]&&id!==d.id);
 function weekMeals(k,skip){const w=wk(k),out=[];for(let i=0;i<7;i++)for(const m of S.settings.meals){const key=i+'-'+m;const s=w.slots&&w.slots[key];if(s&&key!==skip&&cfgOf(w,key).on)out.push({i,m,key,s,d:s.d?S.dishes[s.d]:null})}return out}
 function weeksAgo(id,k){
