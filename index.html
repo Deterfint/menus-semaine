@@ -381,7 +381,7 @@ async function pull(){
     for(const id of add)o.dishes[id]=jl[id];
     if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;saveLocal()}
     for(const id of add)send('dishes/'+id);
-    loadedD=true;addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();render();
+    loadedD=true;addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();addPack8();render();
     status('Menus partagés avec la famille · à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){if(!loadedD){loadedD=true;render()}status('Hors ligne : dernière version enregistrée sur cet appareil.')}
 }
@@ -877,6 +877,9 @@ function addPack6(){addPackList('r6',PACK6)}
 const PACK7=[
 ['r701','Malloreddus (pâtes sardes) tomate, safran et pecorino','fromage','pâtes','tomates|courgettes|salade',1,35,'400 g malloreddus (gnocchetti sardi)|800 g tomates concassées|1 courgette|1 oignon|2 gousses ail|1 sachet safran|60 g pecorino|3 c. à s. huile d\'olive|1 bouquet basilic|1 salade verte','Faire revenir oignon et ail hachés dans l\'huile, ajouter la courgette en petits dés, 5 min.|Verser les tomates et le safran délayé dans un peu d\'eau, saler, poivrer et mijoter 20 min.|Cuire les malloreddus à l\'eau salée et les mélanger à la sauce.|Servir avec le pecorino râpé, le basilic et la salade.','']];
 function addPack7(){addPackList('r7',PACK7)}
+const PACK8=[
+['r801','Quiche au tofu, poireaux et champignons','tofu','pâte à tarte','poireaux|champignons|salade',1,55,'1 pâte brisée|400 g tofu soyeux|200 g tofu fumé|2 poireaux|200 g champignons de Paris|1 c. à s. fécule de maïs|1 c. à c. moutarde|1 pincée muscade|80 g gruyère|1 c. à s. huile d\'olive|1 salade verte','Préchauffer le four à 200 °C. Émincer les poireaux et les champignons, les faire revenir 10 min dans l\'huile.|Mixer le tofu soyeux avec la fécule, la moutarde, la muscade, du sel et du poivre jusqu\'à obtenir une crème lisse.|Foncer le moule avec la pâte, répartir les légumes et le tofu fumé en petits dés.|Verser la crème de tofu, parsemer de gruyère et cuire 35 min. Servir avec la salade.','dmxm4a8jtv3nc']];
+function addPack8(){addPackList('r8',PACK8)}
 function addPack4(){addPackList('r4',PACK4)}
 function addPack5(){addPackList('r5',PACK5)}
 function addPackList(tag,list){
@@ -893,7 +896,7 @@ function seed(){
   putWeek(cur,w);
 }
 $('#famb').addEventListener('click',openFamily);
-if(!online()){addPack2();addPack3();addPack4();addPack5();addPack6();addPack7()}
+if(!online()){addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();addPack8()}
 route();
 }
 </script>
