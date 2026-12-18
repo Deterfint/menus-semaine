@@ -326,7 +326,8 @@ const status=t=>{$('#st').textContent=t};
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S.dishes=o.dishes||{};S.weeks=o.weeks||{};S.settings={...DEF,...(o.settings||{})}}}catch(e){}
 /* joining a family: keep a copy and send this device's own recipes to the family instead of losing them */
-if(joined&&Object.keys(S.dishes).length){try{localStorage.setItem(LS+'-avant-famille',JSON.stringify(S))}catch(e){}for(const id of Object.keys(S.dishes))dirty.add('dishes/'+id)}
+let joinLocal=null;
+if(joined&&Object.keys(S.dishes).length){try{localStorage.setItem(LS+'-avant-famille',JSON.stringify(S))}catch(e){}joinLocal=structuredClone(S.dishes)}
 const H=()=>{const h={apikey:CFG.key,'x-famille':fam,'Content-Type':'application/json'};if(!CFG.key.startsWith('sb_'))h.Authorization='Bearer '+CFG.key;return h};
 const api=(q,o={})=>fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/menus'+q,{...o,headers:{...H(),...(o.headers||{})}}).then(r=>{if(!r.ok)throw new Error('erreur '+r.status);return r.text()}).then(t=>t?JSON.parse(t):null);
 const docOf=path=>{const[c,id]=path.split('/');return c==='dishes'?S.dishes[id]:c==='weeks'?S.weeks[id]:S.settings};
@@ -348,7 +349,11 @@ async function pull(){
     if(my!==seq||pending)return;
     const o={dishes:{},weeks:{},settings:{...DEF}};
     for(const r of rows){const[c,id]=r.path.split('/');if(c==='dishes')o.dishes[id]=r.data;else if(c==='weeks')o.weeks[id]=r.data;else if(r.path==='settings/main')o.settings={...DEF,...r.data}}
+    /* just joined: add only this device's recipes the family does not have yet; the family's versions win */
+    const jl=joinLocal,add=jl?Object.keys(jl).filter(id=>!o.dishes[id]):[];joinLocal=null;
+    for(const id of add)o.dishes[id]=jl[id];
     if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;saveLocal()}
+    for(const id of add)send('dishes/'+id);
     loadedD=true;addPack2();addPack3();addPack4();addPack5();addPack6();render();
     status('Menus partagés avec la famille · à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){if(!loadedD){loadedD=true;render()}status('Hors ligne : dernière version enregistrée sur cet appareil.')}
