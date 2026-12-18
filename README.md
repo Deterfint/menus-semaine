@@ -1,4 +1,4 @@
-# Menus de la semaine
+# Meny
 
 Planificateur de menus familiaux : semaine, recettes, équilibre (végé / poisson / viande, légumineuses, légumes, variété) et liste de courses à copier dans Bring.
 

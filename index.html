@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#fbf4e8">
-<meta name="apple-mobile-web-app-title" content="Menus">
+<meta name="apple-mobile-web-app-title" content="Meny">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>Menus de la semaine</title>
+<title>Meny</title>
 <meta name="claude:search" content="Planificateur de menus familiaux : on choisit un plat pour chaque repas de la semaine, on consulte et modifie les recettes, et la page signale l'équilibre (végétarien, poisson, viande, légumineuses, légumes, variété) et propose des plats pour combler les manques. Elle produit une liste de courses groupée par rayon, à copier dans l'app Bring. Tableau hebdomadaire coloré, comme un planning de cuisine aimanté sur le frigo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
@@ -190,7 +190,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
 <header id="hd">
   <div class="wrap">
     <div class="top">
-      <div class="tg"><h1>Menus de la semaine</h1><img class="food" id="food" src="aliments/champignon.png" alt="Champignon"></div>
+      <div class="tg"><h1>Meny</h1><img class="food" id="food" src="aliments/champignon.png" alt="Champignon"></div>
       <div class="wknav">
         <button class="ib" id="prev" aria-label="Semaine précédente">‹</button>
         <b id="wl">Semaine</b>
@@ -349,7 +349,7 @@ async function pull(){
     const o={dishes:{},weeks:{},settings:{...DEF}};
     for(const r of rows){const[c,id]=r.path.split('/');if(c==='dishes')o.dishes[id]=r.data;else if(c==='weeks')o.weeks[id]=r.data;else if(r.path==='settings/main')o.settings={...DEF,...r.data}}
     if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;saveLocal()}
-    loadedD=true;addPack2();addPack3();addPack4();addPack5();render();
+    loadedD=true;addPack2();addPack3();addPack4();addPack5();addPack6();render();
     status('Menus partagés avec la famille · à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){if(!loadedD){loadedD=true;render()}status('Hors ligne : dernière version enregistrée sur cet appareil.')}
 }
@@ -605,7 +605,7 @@ function openRecipe(id){
   pk.slot=null;
   const ppl=S.settings.people,f=ppl/(d.s||4),t=typeOf(d);
   const steps=(d.st||'').split('\n').map(s=>s.trim()).filter(Boolean);
-  dc.innerHTML=head(esc(d.n),`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}${isLo(d)?' · bon en restes':''} · ${esc(prots(d).join(', '))}${bases(d).length?' · '+esc(bases(d).join(', ')):''}${d.t?` · ${esc(d.t)} min`:''}</span>`)+
+  dc.innerHTML=head(esc(d.n),`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}${isLo(d)?' · bon en restes':''}${prots(d).length?' · '+esc(prots(d).join(', ')):''}${bases(d).length?' · '+esc(bases(d).join(', ')):''}${d.t?` · ${esc(d.t)} min`:''}</span>`)+
     (vegs(d).length?`<div class="vg ro" style="margin-top:12px">${vegs(d).map(v=>`<span>${esc(cap(v))}</span>`).join('')}</div>`:'<p class="note" style="margin:10px 0 0">Aucun légume indiqué.</p>')+
     `<p class="likes">${FAM.map(m=>`<span><b>${m}</b> <span class="h${likesOf(d)[m]==null?' nr':''}">${hearts(likesOf(d)[m])}</span></span>`).join('')}</p>`+
     (nearOf(d).length?`<p class="note" style="margin:8px 0 0">Recettes proches : ${nearOf(d).map(id=>`<button class="lnk" data-act="rec" data-id="${esc(id)}">${esc(S.dishes[id].n)}</button>`).join(', ')}</p>`:'')+
@@ -700,7 +700,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
     case'rec':id?openRecipe(id):dlg.close();break;
     case'edit':openEditor(id);break;
     case'cpinv':navigator.clipboard.writeText(inviteLink()).then(()=>{$('#fmsg').textContent='Lien copié.'},()=>{$('#il').select()});break;
-    case'shinv':navigator.share({title:'Menus de la semaine',text:'Rejoins nos menus de la semaine :',url:inviteLink()}).catch(()=>{});break;
+    case'shinv':navigator.share({title:'Meny',text:'Rejoins nos menus sur Meny :',url:inviteLink()}).catch(()=>{});break;
     case'leave':if(a.dataset.sure){try{localStorage.removeItem(LS+'-fam')}catch(e){}location.reload()}else{a.dataset.sure='1';a.textContent='Confirmer : cet appareil ne sera plus synchronisé'}break;
     case'mkfam':{const b=crypto.getRandomValues(new Uint8Array(18));fam=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_');try{localStorage.setItem(LS+'-fam',fam)}catch(e){}
       Promise.all([...Object.keys(S.dishes).map(id=>send('dishes/'+id)),...Object.keys(S.weeks).map(k=>send('weeks/'+k)),send('settings/main')]).then(()=>{loadedD=true;openFamily();pull();setInterval(pull,30000)});break}
@@ -796,13 +796,16 @@ const PACK4=[
 ['r405','Risotto au safran','fromage','riz','salade',1,35,'320 g riz à risotto|1 oignon|1 l bouillon de légumes|1 dl vin blanc|1 sachet safran|60 g parmesan|30 g beurre|1 salade verte','Faire revenir l\'oignon haché, ajouter le riz et le nacrer 2 min.|Mouiller au vin blanc, puis ajouter le bouillon chaud louche par louche pendant 18 min.|Délayer le safran dans un peu de bouillon et l\'incorporer à mi-cuisson.|Hors du feu, ajouter beurre et parmesan. Servir avec la salade.','']];
 const PACK5=[
 ['r501','Linguine aux edamames et pesto vert','légumineuses|fromage','pâtes','petits pois|salade',1,20,'400 g linguine|300 g edamames écossés surgelés|150 g petits pois surgelés|150 g pesto vert|50 g parmesan|1 citron|100 g roquette','Cuire les linguine à l\'eau salée, ajouter edamames et petits pois 4 min avant la fin.|Égoutter en gardant une tasse d\'eau de cuisson.|Mélanger avec le pesto, un peu d\'eau de cuisson et le zeste de citron.|Servir avec le parmesan et la roquette.','r211']];
+const PACK6=[
+['r601','Risgrøt salé à l\'Aromat','','riz','salade',1,50,'250 g riz rond (riz au lait)|5 dl eau|1 l lait|30 g beurre|2 c. à c. Aromat|1 salade verte','Porter l\'eau à ébullition, ajouter le riz et cuire 5 min en remuant.|Verser le lait, porter à frémissement puis cuire 40 min à feu doux, à couvert, en remuant de temps en temps pour que ça n\'attache pas.|Quand le riz est crémeux, ajouter le beurre et assaisonner d\'Aromat.|Servir avec un peu d\'Aromat par-dessus et la salade.','']];
+function addPack6(){addPackList('r6',PACK6)}
 function addPack4(){addPackList('r4',PACK4)}
 function addPack5(){addPackList('r5',PACK5)}
 function addPackList(tag,list){
   const packs=S.settings.packs||[];if(packs.includes(tag))return;
   for(const[id,n,p,b,v,lo,t,ing,st,near]of list){if(S.dishes[id])continue;
     const lg=v?v.split('|'):[];
-    S.dishes[id]={id,n,ps:p.split('|'),bs:b?b.split('|'):[],lg,v:lg.length>0,lo:!!lo,t,s:4,ing:ing.split('|').map(parseIng),st:st.split('|').join('\n'),near:near&&S.dishes[near]?[near]:[]};write('dishes/'+id)}
+    S.dishes[id]={id,n,ps:p?p.split('|'):[],bs:b?b.split('|'):[],lg,v:lg.length>0,lo:!!lo,t,s:4,ing:ing.split('|').map(parseIng),st:st.split('|').join('\n'),near:near&&S.dishes[near]?[near]:[]};write('dishes/'+id)}
   setSettings({packs:[...packs,tag]});
 }
 function seed(){
@@ -812,7 +815,7 @@ function seed(){
   putWeek(cur,w);
 }
 $('#famb').addEventListener('click',openFamily);
-if(!online()){addPack2();addPack3();addPack4();addPack5()}
+if(!online()){addPack2();addPack3();addPack4();addPack5();addPack6()}
 route();
 }
 </script>

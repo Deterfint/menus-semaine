@@ -1,6 +1,6 @@
 {
-  "name": "Menus de la semaine",
-  "short_name": "Menus",
+  "name": "Meny",
+  "short_name": "Meny",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#fbf4e8",
