@@ -161,6 +161,15 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .card:hover{border-color:var(--ink)}
 .card .serif{font-size:19px;line-height:1.2}
 .meta{font-size:14px;color:var(--mute)}
+.sdays{background:var(--paper);border-radius:14px;padding:12px 16px;margin:12px 0 16px}
+.sdays .lbl{font-weight:700;margin:0 0 6px}
+.sw-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 0;border-top:1px solid var(--line)}
+.sw-row:first-child{border-top:0}.sw-row>b{min-width:8.5em;font-size:15px}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dchip{position:relative;min-width:44px;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.dchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dchip i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--veg)}.dchip i.no{display:none}
+.dall{min-height:40px;padding:0 10px;border:0;background:none;text-decoration:underline;color:var(--mute);font-size:14px;cursor:pointer}
 .shop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;padding:24px 0 44px}
 .ray h3{font-size:20px;margin:20px 0 4px}
 .it{display:flex;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);min-height:48px;cursor:pointer}
@@ -263,6 +272,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
     <div class="cards" id="cards"></div>
   </section>
   <section id="v-courses">
+    <div class="sdays" style="margin:24px 0 0"><p class="lbl">Jours à acheter</p><div id="sdays"></div><p class="note" style="margin:4px 0 0">Touche les jours à inclure, sur cette semaine et les deux suivantes. Un point signale un jour avec un repas planifié.</p></div>
     <div class="shop">
       <div>
         <h2 id="shead">Courses</h2>
@@ -569,10 +579,16 @@ function renderRecipes(){
   const nk=keyOf(addDays(fromKey(thisWeek()),7));
   $('#cards').innerHTML=list.length?list.map(d=>{const t=typeOf(d),w=weeksAgo(d.id,nk),ago=w===null?null:w-1;return`<button class="card" data-rec="${esc(d.id)}"><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="serif">${esc(d.n)}</span><span class="meta">${esc(cap(prots(d).join(', ')||'sans protéine'))} · ${esc(bases(d).join(', ')||'sans féculent')}${d.t?` · ${esc(d.t)} min`:''}</span>${vegs(d).length?`<span class="meta c-vege">${esc(cap(vegs(d).join(', ')))}</span>`:''}${isLo(d)?'<span class="meta">Se garde en restes</span>':''}${Object.keys(likesOf(d)).length?`<span class="meta likes">${FAM.filter(m=>likesOf(d)[m]!=null).map(m=>`<span><b>${m}</b> <span class="h">${hearts(likesOf(d)[m])}</span></span>`).join('')}</span>`:''}<span class="meta">${ago===null?'Jamais planifié':ago===0?'Au menu cette semaine':`Dernière fois il y a ${ago} sem.`}</span></button>`}).join(''):`<p class="note">${Object.keys(S.dishes).length?'Aucune recette ne correspond.':'Aucune recette pour l\'instant : crée la première avec « Nouvelle recette ».'}</p>`;
 }
-function shopItems(k){
-  const map={},ppl=S.settings.people;
-  for(const x of weekMeals(k)){
-    if(!x.d)continue;const c=cfgOf(wk(k),x.key),f=(c.n+(c.lo?c.lp:0))/(x.d.s||4);
+/* shopping period: settings.shop = {weekKey:[day indexes]}; nothing chosen for the shown weeks = the whole displayed week */
+const shopWeeks=()=>[0,1,2].map(n=>keyOf(addDays(fromKey(cur),7*n)));
+function shopSel(){const sh=S.settings.shop||{},o={};let any=false;for(const k of shopWeeks())if(Array.isArray(sh[k])){o[k]=sh[k];any=true}return any?o:{[cur]:[0,1,2,3,4,5,6]}}
+function setShopDays(k,days){const sh={...(S.settings.shop||{})},sel=shopSel();for(const x of shopWeeks())sh[x]=sel[x]||[];sh[k]=[...new Set(days)].sort();
+  const min=keyOf(addDays(fromKey(thisWeek()),-28));for(const x in sh)if(x<min)delete sh[x];setSettings({shop:sh})}
+function shopMeals(){const sel=shopSel(),out=[];for(const k in sel){const days=new Set(sel[k]);for(const x of weekMeals(k))if(days.has(x.i))out.push({...x,k})}return out}
+function shopItems(){
+  const map={};
+  for(const x of shopMeals()){
+    if(!x.d)continue;const c=cfgOf(wk(x.k),x.key),f=(c.n+(c.lo?c.lp:0))/(x.d.s||4);
     for(const g of x.d.ing||[]){
       const{fam,mult}=unit(g.u),key=norm(g.n).split(/\s+/).map(w=>w.replace(/[sx]$/,'')).join(' ')+'|'+fam;
       const it=map[key]||(map[key]={key,n:g.n,fam,q:0,from:new Set()});
@@ -583,9 +599,12 @@ function shopItems(k){
 }
 let withQ=false;try{withQ=localStorage.getItem(LS+'-q')==='1'}catch(e){}
 function renderShop(){
-  const w=wk(cur),items=shopItems(cur),have=new Set(w.have||[]),mon=fromKey(cur);
-  $('#shead').textContent=`Courses du ${fmt(mon)} au ${fmt(addDays(mon,6))}`;
-  const nm=weekMeals(cur).filter(x=>x.d).length;
+  const w=wk(cur),items=shopItems(),have=new Set(w.have||[]),sel=shopSel();
+  const ds=Object.entries(sel).flatMap(([k,a])=>a.map(i=>addDays(fromKey(k),i))).sort((a,b)=>a-b);
+  $('#shead').textContent=ds.length?(ds.length===1?`Courses du ${fmt(ds[0])}`:`Courses du ${fmt(ds[0])} au ${fmt(ds[ds.length-1])}`):'Courses';
+  const nm=shopMeals().filter(x=>x.d).length;
+  $('#sdays').innerHTML=shopWeeks().map(k=>{const mon=fromKey(k),a=new Set(sel[k]||[]),all=a.size===7;
+    return`<div class="sw-row"><b>${fmt(mon)} – ${fmt(addDays(mon,6))}</b><div class="dchips">${DAYS.map((dn,i)=>{const n=weekMeals(k).filter(x=>x.i===i&&x.d).length;return`<button type="button" class="dchip${a.has(i)?' on':''}" data-sk="${k}" data-sd="${i}" aria-pressed="${a.has(i)}" title="${dn} ${fmt(addDays(mon,i))}${n?'':' : pas de repas avec recette'}">${dn.slice(0,2)}<i class="${n?'':'no'}"></i></button>`}).join('')}<button type="button" class="dall" data-sk="${k}" data-sall="${all?0:1}">${all?'Aucun':'Tous'}</button></div></div>`}).join('');
   $('#ssub').textContent=`D'après ${nm} repas avec recette, selon le nombre de personnes de chaque repas, restes à emporter compris.`;
   const groups={};items.forEach(it=>(groups[it.r]=groups[it.r]||[]).push(it));
   $('#sl').innerHTML=items.length?RAY_ORDER.filter(r=>groups[r]).map(r=>`<div class="ray"><h3>${r}</h3>${groups[r].map(it=>`<label class="it${have.has(it.key)?' have':''}"><input type="checkbox" data-have="${esc(it.key)}"${have.has(it.key)?' checked':''}><span class="n">${esc(cap(it.n))}<small>${esc([...it.from].join(', '))}</small></span><span class="q">${esc(it.qt)}</span></label>`).join('')}</div>`).join(''):'<p class="note">Planifie des repas avec recette dans l\'onglet Semaine : leurs ingrédients apparaîtront ici.</p>';
@@ -731,6 +750,9 @@ $('#rq').addEventListener('input',e=>{rf.q=e.target.value;renderRecipes()});
 $('#rf').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){rf.t=b.dataset.t;renderRecipes()}});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(b)openRecipe(b.dataset.rec)});
 $('#newr').addEventListener('click',()=>ready()&&openEditor(null));
+$('#sdays').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk,a=new Set(shopSel()[k]||[]);
+  if(b.dataset.sall!=null){setShopDays(k,b.dataset.sall==='1'?[0,1,2,3,4,5,6]:[]);return}
+  const i=+b.dataset.sd;a.has(i)?a.delete(i):a.add(i);setShopDays(k,[...a])});
 $('#sl').addEventListener('change',e=>{const k=e.target.dataset.have;if(k==null)return;const w=cloneWk(cur),h=new Set(w.have);e.target.checked?h.add(k):h.delete(k);w.have=[...h];putWeek(cur,w)});
 $('#ex').addEventListener('change',e=>{const w=cloneWk(cur);w.extra=e.target.value;putWeek(cur,w)});
 $('#wq').addEventListener('change',e=>{withQ=e.target.checked;try{localStorage.setItem(LS+'-q',withQ?'1':'0')}catch(x){}renderShop()});
