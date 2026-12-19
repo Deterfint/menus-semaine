@@ -127,13 +127,17 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .bal{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 48px;padding:30px 0 44px}
 .bal h2,.shop h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 12px}
-#meters{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr));gap:18px 12px;margin:6px 0 14px}
-.rg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
-.rg svg{display:block;margin-bottom:4px}
-.rg .rt{fill:none;stroke:var(--paper);stroke-width:8}
-.rg .rf{fill:none;stroke-width:8;stroke-linecap:round}.rg .rf.ok{stroke:var(--veg)}.rg .rf.no{stroke:var(--warn)}
-.rg text{font:700 17px Figtree,system-ui,sans-serif;fill:var(--ink)}
-.rg b{font-size:15px;line-height:1.25}.rg .mv{white-space:normal;text-align:center;font-size:13px;line-height:1.3}
+#meters{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:12px;margin:6px 0 14px}
+.bm{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.bm>b{font-size:15px;display:flex;align-items:center;gap:7px}.bm>b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn)}.bm.ok>b::before{background:var(--veg)}
+.bm .mv{font-size:13px;font-weight:400;line-height:1.35;color:var(--mute);white-space:normal;text-align:left}
+.dp{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;font-size:13px}
+.dp i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--veg);margin-right:4px;vertical-align:middle}.dp i.ov{background:var(--warn)}
+.pips{display:flex;flex-wrap:wrap;gap:5px}.pips i{width:18px;height:18px;border-radius:5px;background:var(--veg)}.pips i.no{background:none;border:2px solid var(--warn)}
+.hb{display:grid;grid-template-columns:1.1em 1fr auto;gap:6px 8px;align-items:center;font-size:13px}.hb .tr{height:10px;border-radius:5px;background:var(--paper);overflow:hidden}.hb .tr span{display:block;height:100%;border-radius:5px;background:var(--veg)}.hb .tr span.no{background:var(--warn)}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px}.chk i{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 18px/1 Figtree,system-ui,sans-serif;background:var(--paper);color:var(--mute)}.chk i.ok{background:var(--veg);color:var(--bg)}
+.dstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px;color:var(--mute)}.dstrip span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.dstrip i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 Figtree,system-ui,sans-serif;box-sizing:border-box}.dstrip i.ok{background:var(--veg);color:var(--bg)}.dstrip i.no{background:var(--warn);color:var(--bg)}.dstrip i.half{border:2px dashed var(--line)}.dstrip i.none{background:var(--paper)}
 .mr{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) minmax(0,9.5em);gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .mr b{font-weight:600}
 .track{height:10px;background:var(--paper);border-radius:6px;position:relative}
@@ -258,7 +262,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
         <h2>Points d'attention</h2>
         <p class="sub">Variété et répétitions, cette semaine et la précédente.</p>
         <ul class="alerts" id="alerts"></ul>
-        <p class="note">Repères : varier les féculents (pas le même plus de 2 fois), des légumes à chaque repas, des légumineuses de temps en temps.</p>
+        <p class="note">Repères : varier les féculents (pas le même plus de 2 fois), des légumes à chaque repas, des légumineuses de temps en temps, et le même jour un midi et un soir différents.</p>
       </div>
     </div>
   </section>
@@ -478,12 +482,20 @@ function analyze(k,skip){
   const wkk=wk(k);c.fam={};for(const m of FAM)c.fam[m]={pres:0,aime:0};
   for(const x of ds){const cf=cfgOf(wkk,x.key),L=likesOf(x.d);for(const m of cf.who)if(L[m]!=null){c.fam[m].pres++;if(L[m]>=2)c.fam[m].aime++}
     const no=cf.who.filter(m=>L[m]===0);if(no.length)al.push(`${andList(no)} ${no.length>1?"n'aiment pas":"n'aime pas"} ${x.d.n} (${DAYS[x.i].toLowerCase()}).`)}
+  c.days=[];if(S.settings.meals.length>1)for(let i=0;i<7;i++){const dd=ds.filter(x=>x.i===i),on=ms.filter(x=>x.i===i).length;
+    const st=dd.length>=2?dayIssues(dd[0].d,dd[1].d):null;c.days.push({n:dd.length,on,iss:st||[],st:dd.length<2?(dd.length?'half':'none'):st.length?'no':'ok'});if(st&&st.length)al.push(`${DAYS[i]} : ${st.join(', ')}.`)}
   const lw=[...new Set(ds.filter(x=>weeksAgo(x.d.id,k)===1).map(x=>x.d.n))];
   if(lw.length)al.push(`Déjà au menu la semaine dernière : ${lw.join(', ')}.`);
   const nv=ds.filter(x=>!hasVeg(x.d)).map(x=>x.d.n);
   if(nv.length)al.push(`Peu de légumes dans : ${[...new Set(nv)].join(', ')}. Pense à une salade ou une soupe.`);
   return{ms,ds,c,al};
 }
+/* two meals of the same day: what makes the day unbalanced */
+function dayIssues(a,b){if(a.id===b.id)return[`${a.n} midi et soir`];const o=[];
+  const sb=bases(a).find(x=>bases(b).includes(x));if(sb)o.push(`${sb} midi et soir`);
+  const sp=prots(a).find(x=>prots(b).includes(x));if(sp)o.push(`${sp} midi et soir`);
+  if(nearOf(a).includes(b.id))o.push('deux plats proches');
+  if(!hasVeg(a)&&!hasVeg(b))o.push('pas de légumes de la journée');return o}
 const fits=(d,c)=>!c||!c.veg||typeOf(d)==='vege';
 function score(d,A,i,k,c){
   const t=typeOf(d);let s=0;const why=[];
@@ -497,6 +509,12 @@ function score(d,A,i,k,c){
   if(t==='viande'&&A.c.viande>=3){s-=3;why.push('déjà 3 repas avec viande')}
   if(isRed(d)&&A.c.rouge>=2){s-=3;why.push('assez de viande rouge')}
   const fb=bases(d).find(b=>(A.c.bases[b]||0)>=2);if(fb){s-=2;why.push(`déjà ${A.c.bases[fb]} fois ${fb}`)}
+  for(const x of A.ds.filter(x=>x.i===i&&x.d.id!==d.id)){const wh=x.m==='midi'?'à midi':'le soir';
+    const sb=bases(d).find(b=>bases(x.d).includes(b));if(sb){s-=3;why.push(`${sb}, comme ${wh}`)}
+    const sp=prots(d).find(p=>prots(x.d).includes(p));if(sp){s-=2;why.push(`${sp}, comme ${wh}`)}
+    if(nearOf(d).includes(x.d.id)){s-=2;why.push(`proche du plat prévu ${wh}`)}
+    if(!hasVeg(x.d)){if(hasVeg(d)){s+=1.5;why.push(`apporte les légumes du jour (${wh} : sans)`)}else{s-=1.5;why.push('pas de légumes de la journée')}}
+    if(!sb&&!sp&&bases(d).length&&bases(x.d).length){s+=.5}}
   if(A.ds.some(x=>Math.abs(x.i-i)===1&&bases(x.d).some(b=>bases(d).includes(b)))){s-=1;why.push('même féculent la veille ou le lendemain')}
   if(!hasVeg(d)){s-=1;why.push('peu de légumes')}
   const nvg=vegs(d).filter(v=>!A.c.vg[v]);if(nvg.length&&A.c.n){s+=1;why.push('apporte '+nvg.slice(0,2).join(' et '))}
@@ -557,17 +575,24 @@ function renderWeek(){
    $('#nsum').textContent=parts.length?parts.join(' · '):'tous les repas végétariens, toute la famille';}
   const A=analyze(cur),c=A.c,tot=nOn,sc=Math.max(c.n,1);
   $('#bsub').textContent=`${A.ms.length} repas planifiés sur ${tot}, dont ${c.n} avec une recette.`;
-  /* ring gauge: value v out of max, green when ok */
-  const ring=(l,v,max,big,txt,ok)=>{const R=30,C=2*Math.PI*R,f=Math.max(0,Math.min(1,max?v/max:0));
-    return`<div class="rg"><svg viewBox="0 0 76 76" width="76" height="76" aria-hidden="true"><circle cx="38" cy="38" r="${R}" class="rt"/>${f>0?`<circle cx="38" cy="38" r="${R}" class="rf ${ok?'ok':'no'}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/>`:''}<text x="38" y="38" dy=".35em" text-anchor="middle">${big}</text></svg><b>${l}</b><span class="mv ${ok?'ok':'no'}">${txt}</span></div>`};
-  const nb=Object.values(c.bases).reduce((a,b)=>a+b,0),kinds=Object.keys(c.bases).length,top=Object.entries(c.bases).sort((a,b)=>b[1]-a[1])[0],want=Math.min(4,nb),nvg=Object.keys(c.vg).length,wv=Math.min(5,c.n);
+  const card=(l,ok,vis,txt)=>`<div class="bm ${ok?'ok':'no'}"><b>${l}</b>${vis}<span class="mv">${txt}</span></div>`;
+  const nb=Object.values(c.bases).reduce((a,b)=>a+b,0),be=Object.entries(c.bases).sort((a,b)=>b[1]-a[1]),kinds=be.length,top=be[0],want=Math.min(4,nb),nvg=Object.keys(c.vg).length,wv=Math.min(5,c.n);
+  const fam=FAM.filter(m=>c.fam[m].pres),dys=c.days||[];
   $('#meters').innerHTML=c.n?[
-    ring('Féculents différents',kinds,Math.max(want,1),kinds,`${kinds} sortes sur ${nb} · viser ${want} ou plus`,kinds>=want),
-    ring('Même féculent',top?top[1]:0,Math.max(c.n,1),top?top[1]+'×':'0',top?`${cap(top[0])} · 2 fois au plus`:'aucun féculent',!top||top[1]<=2),
-    ring('Avec légumes',c.legumes,c.n,c.legumes,`sur ${c.n} repas`,c.legumes===c.n),
-    ring('Légumes différents',nvg,Math.max(wv,1),nvg,`viser ${wv} ou plus`,nvg>=wv),
-    ring('Légumineuses',c.leg,1,c.leg,'au moins 1',c.leg>=1),
-    ...FAM.filter(m=>c.fam[m].pres).map(m=>ring(`${m} aime`,c.fam[m].aime,c.fam[m].pres,`${c.fam[m].aime}/${c.fam[m].pres}`,'repas notés ♥♥ ou plus',c.fam[m].aime>=Math.ceil(c.fam[m].pres/2)))].join(''):'<p class="note">Choisis des plats pour voir l\'équilibre de la semaine.</p>';
+    /* starches: one row per starch, one dot per meal (dots beyond 2 in orange) */
+    card('Féculents',kinds>=want&&(!top||top[1]<=2),kinds?`<div class="dp">${be.map(([b,n])=>`<span>${esc(cap(b))}</span><span aria-label="${n} repas">${Array.from({length:n},(_,j)=>`<i${j>=2?' class="ov"':''}></i>`).join('')}</span>`).join('')}</div>`:'',
+      kinds?`${kinds} sorte${kinds>1?'s':''} sur ${nb} repas · viser ${want} ou plus, 2 fois au plus chacune`:'Aucun féculent'),
+    /* vegetables: one square per meal, empty = no vegetables */
+    card('Légumes',c.legumes===c.n&&nvg>=wv,`<div class="pips">${A.ds.map(x=>`<i${hasVeg(x.d)?'':' class="no"'} title="${esc(DAYS[x.i]+' : '+x.d.n)}"></i>`).join('')}</div>`,
+      `${c.legumes} repas sur ${c.n} avec légumes · ${nvg} légume${nvg>1?'s':''} différent${nvg>1?'s':''} (viser ${wv})`),
+    /* pulses: yes / no */
+    card('Légumineuses',c.leg>=1,`<div class="chk"><i class="${c.leg?'ok':''}">${c.leg?'✓':'–'}</i><span>${c.leg?`${c.leg} repas cette semaine`:'Aucune cette semaine'}</span></div>`,'Au moins une fois par semaine'),
+    /* day balance (lunch + dinner) */
+    ...(dys.length?[card('Équilibre du jour',!dys.some(d=>d.st==='no'),`<div class="dstrip">${dys.map((d,i)=>`<span title="${esc(DAYS[i]+' : '+(d.st==='ok'?'repas complémentaires':d.st==='no'?d.iss.join(', '):d.n?'un seul repas choisi':'aucun repas choisi'))}"><i class="${d.st}">${d.st==='ok'?'✓':d.st==='no'?'!':''}</i>${DAYS[i].slice(0,2)}</span>`).join('')}</div>`,
+      dys.some(d=>d.st==='no')?dys.map((d,i)=>d.st==='no'?`${DAYS[i]} : ${d.iss.join(', ')}`:'').filter(Boolean).join(' · '):'Midi et soir : féculents, protéines et légumes différents')]:[]),
+    /* tastes: one bar per member */
+    ...(fam.length?[card('Goûts',fam.every(m=>c.fam[m].aime>=Math.ceil(c.fam[m].pres/2)),`<div class="hb">${fam.map(m=>{const f=c.fam[m],ok=f.aime>=Math.ceil(f.pres/2);return`<b>${m}</b><span class="tr"><span class="${ok?'':'no'}" style="width:${Math.round(100*f.aime/f.pres)}%"></span></span><span>${f.aime}/${f.pres}</span>`}).join('')}</div>`,
+      'Repas aimés (♥♥ ou plus) parmi les repas notés')]:[])].join(''):'<p class="note">Choisis des plats pour voir l\'équilibre de la semaine.</p>';
   $('#bases').innerHTML=Object.entries(c.bases).sort((a,b)=>b[1]-a[1]).map(([b,n])=>`<span class="tag">${esc(cap(b))} ×${n}</span>`).join('')+Object.entries(c.vg).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<span class="tag vt">${esc(cap(v))}${n>1?' ×'+n:''}</span>`).join('');
   $('#alerts').innerHTML=A.al.length?A.al.map(a=>`<li>${esc(a)}</li>`).join(''):`<li class="good">${c.n?'Rien à signaler : la semaine est variée.':'Rien à signaler pour l\'instant.'}</li>`;
 }
