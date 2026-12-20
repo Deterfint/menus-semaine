@@ -81,9 +81,9 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .slot.empty{background:none;border:1.5px dashed var(--line);color:var(--mute);justify-content:center;align-items:center;font-weight:600}
 .slot .ml{font-size:13px;color:var(--mute);font-weight:600}
 .slot .nm{font-family:"Young Serif",Georgia,serif;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
-.fgb{display:flex;gap:2px;width:100%;height:10px;margin:2px 0}.fgb i{flex:1 1 0;min-width:5px;border-radius:3px}
+.fgb{display:flex;gap:2px;width:100%;height:20px;margin:2px 0}.fgb i{flex:1 1 0;min-width:5px;border-radius:4px;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:12px;line-height:1}
 .fg-prot{background:color-mix(in srgb,#ef5e5c 50%,var(--bg))}.fg-lait{background:color-mix(in srgb,#1b8fd2 50%,var(--bg))}.fg-fec{background:color-mix(in srgb,#a8623c 50%,var(--bg))}.fg-gras{background:color-mix(in srgb,#f4cd47 50%,var(--bg))}.fg-fl{background:color-mix(in srgb,#139a6c 50%,var(--bg))}.fg-sucre{background:color-mix(in srgb,#f5aea2 50%,var(--bg))}
-.slot .fgb{margin-top:auto}.fgd{margin-top:12px}.fgd .fgb{height:14px}.fgd .fgb i{border-radius:4px}.fgd .fgl{margin-top:6px}
+.slot .fgb{margin-top:auto}.fgd{margin-top:12px}.fgd .fgb{height:26px}.fgd .fgb i{font-size:15px}.fgd .fgb i{border-radius:4px}.fgd .fgl{margin-top:6px}
 .fgl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.fgl span{display:inline-flex;align-items:center;gap:6px}.fgl i{width:14px;height:9px;border-radius:3px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
@@ -474,10 +474,21 @@ function foodGroups(d){const w={};for(const g of d.ing||[]){const k=fgOf(g.n);if
   return FG.filter(([k])=>w[k]>0).map(([k,l])=>({k,l,p:w[k]/tot}))}
 /* icons shown inside the bar segments */
 const FGI={prot:'🍳',lait:'🧀',fec:'🍞',gras:'🫒',fl:'🥦',sucre:'🍬'};
-const ICO=[['pomme','🥔'],['pâte à pizza','🍕'],['pizza','🍕'],['pâte à tarte','🥧'],['tarte','🥧'],['pâtes','🍝'],['spaghetti','🍝'],['nouille','🍜'],['riz','🍚'],['pain','🍞'],['semoule','🌾'],['céréale','🌾'],['blé','🌾'],['gnocchi','🥟'],['tortilla','🌯'],['wrap','🌯'],['crêpe','🥞'],['galette','🥞'],['polenta','🌽'],
-  ['tomate','🍅'],['salade','🥬'],['épinard','🥬'],['chou-fleur','🥦'],['chou','🥬'],['céleri','🥬'],['concombre','🥒'],['courgette','🥒'],['carotte','🥕'],['champignon','🍄'],['poivron','🫑'],['petits pois','🫛'],['mange-tout','🫛'],['haricots verts','🫛'],['avocat','🥑'],['brocoli','🥦'],['maïs','🌽'],['aubergine','🍆'],['oignon','🧅'],['poireau','🧅'],['ail','🧄'],['courge','🎃'],['potiron','🎃'],['fenouil','🌿'],['asperge','🌿'],['roquette','🌿']];
-const ico=n=>{n=n.toLowerCase();const f=ICO.find(([k])=>n.includes(k));return f?f[1]:'•'};
-const fgBar=d=>{const G=foodGroups(d);return G.length?`<span class="fgb" role="img" aria-label="${esc(G.map(x=>x.l+' '+Math.round(x.p*100)+' %').join(', '))}">${G.map(x=>`<i class="fg-${x.k}" style="flex-grow:${Math.round(x.p*100)}" title="${esc(x.l)} : ${Math.round(x.p*100)} %"></i>`).join('')}</span>`:''};
+/* item → [icon, colour of the icon]: starches, vegetables, then items of the other groups */
+const ICO=[['pomme','🥔','#c9a063'],['pâte à pizza','🍕','#e8784a'],['pizza','🍕','#e8784a'],['pâte à tarte','🥧','#d9a55a'],['tarte','🥧','#d9a55a'],['pâtes','🍝','#f0c65a'],['spaghetti','🍝','#f0c65a'],['nouille','🍜','#e8c27a'],['riz','🍚','#ddd6c6'],['pain','🍞','#c98b4a'],['semoule','🌾','#e0c27a'],['céréale','🌾','#d8b56a'],['blé','🌾','#d8b56a'],['gnocchi','🥟','#e6cfa0'],['tortilla','🌯','#e3c07a'],['wrap','🌯','#e3c07a'],['crêpe','🥞','#e8b860'],['galette','🥞','#e8b860'],['polenta','🌽','#f2c53d'],
+  ['tomate','🍅','#e5534b'],['salade','🥬','#7cbf5a'],['épinard','🥬','#3f8f3a'],['chou-fleur','🥦','#e6dfc6'],['chou','🥬','#9ac46a'],['céleri','🥬','#a8c97a'],['concombre','🥒','#4f9a4a'],['courgette','🥒','#6aa846'],['carotte','🥕','#f08a2c'],['champignon','🍄','#c9926a'],['poivron','🫑','#e45a3a'],['petits pois','🫛','#7dbb45'],['mange-tout','🫛','#7dbb45'],['haricots verts','🫛','#5fa040'],['avocat','🥑','#8ab04a'],['brocoli','🥦','#3f8f3a'],['maïs','🌽','#f2c53d'],['aubergine','🍆','#8a5a9c'],['oignon','🧅','#c99a6a'],['poireau','🧅','#9cc46a'],['ail','🧄','#e3dbc6'],['courge','🎃','#f08a2c'],['potiron','🎃','#f08a2c'],['fenouil','🌿','#b7d38a'],['asperge','🌿','#8fb35a'],['roquette','🌿','#5f9e3f'],
+  ['tofu','🥢','#e3d6b4'],['œufs','🥚','#f2c94c'],['viande végétale','🌱','#8fbf6a'],['poulet','🍗','#d99a5a'],['volaille','🍗','#d99a5a'],['bœuf','🥩','#c0504d'],['viande hachée','🥩','#c0504d'],['jambon','🍖','#e89a9a'],['porc','🥓','#e08a7a'],['lardons','🥓','#e08a7a'],['saucisse','🌭','#c97a5a'],['saumon','🐟','#f08a6a'],['thon','🐟','#6a8fb0'],['crevettes','🍤','#f0906a'],['poisson','🐟','#7aa7c7'],
+  ['fromage blanc','🥣','#dce6f0'],['yogourt','🥣','#dce6f0'],['lait','🥛','#d6e4f2'],['mozzarella','🧀','#e9ece4'],['parmesan','🧀','#f0d58a'],['gruyère','🧀','#f2cf6a'],['feta','🧀','#ebe6d6'],['halloumi','🧀','#e9d9a8'],['ricotta','🧀','#efece2'],['fromage','🧀','#f2cf6a'],
+  ["huile d'olive",'🫒','#a9b83a'],['huile','🫗','#e9c94a'],['beurre','🧈','#f4dc7a'],['crème','🥛','#efe6cf'],['pesto','🌿','#5f9e3f'],['olives','🫒','#6f7f3a'],['sésame','⚪','#e6d6b0'],['cacahuètes','🥜','#c99a5a'],['coco','🥥','#a0785a'],['noix','🌰','#a5743f'],['amandes','🌰','#c8915a'],
+  ['miel','🍯','#e8a93a'],['chocolat','🍫','#7a4a2c'],['confiture','🍓','#e0525a'],['sucre','🍬','#f2a0c0'],['sirop','🍯','#d9902a']];
+/* items of the other groups, found in the ingredient names: [keyword, item] */
+const GITEMS={prot:[['tofu','Tofu'],['œuf','Œufs'],['oeuf','Œufs'],['végétal','Viande végétale'],['steak','Viande végétale'],['poulet','Poulet'],['dinde','Volaille'],['bœuf','Bœuf'],['boeuf','Bœuf'],['haché','Viande hachée'],['jambon','Jambon'],['lardon','Lardons'],['porc','Porc'],['saucisse','Saucisse'],['saumon','Saumon'],['thon','Thon'],['crevette','Crevettes'],['cabillaud','Poisson'],['truite','Poisson'],['poisson','Poisson']],
+  lait:[['fromage blanc','Fromage blanc'],['séré','Fromage blanc'],['yaourt','Yogourt'],['yogourt','Yogourt'],['mozzarella','Mozzarella'],['parmesan','Parmesan'],['pecorino','Parmesan'],['gruyère','Gruyère'],['feta','Feta'],['féta','Feta'],['halloumi','Halloumi'],['ricotta','Ricotta'],['fromage','Fromage'],['lait','Lait']],
+  gras:[["huile d'olive","Huile d'olive"],['huile','Huile'],['beurre','Beurre'],['crème','Crème'],['pesto','Pesto'],['olive','Olives'],['sésame','Sésame'],['cacahu','Cacahuètes'],['coco','Coco'],['noix','Noix'],['amande','Amandes']],
+  sucre:[['miel','Miel'],['chocolat','Chocolat'],['confiture','Confiture'],['sucre','Sucre'],['sirop','Sirop']]};
+const icoOf=n=>{n=n.toLowerCase();return ICO.find(([k])=>n===k)||ICO.find(([k])=>n.includes(k))};
+const ico=n=>{const f=icoOf(n);return f?f[1]:'•'};
+const fgBar=d=>{const G=foodGroups(d);return G.length?`<span class="fgb" role="img" aria-label="${esc(G.map(x=>x.l+' '+Math.round(x.p*100)+' %').join(', '))}">${G.map(x=>`<i class="fg-${x.k}" style="flex-grow:${Math.round(x.p*100)}" title="${esc(x.l)} : ${Math.round(x.p*100)} %">${FGI[x.k]}</i>`).join('')}</span>`:''};
 const fgDetail=d=>{const G=foodGroups(d);return G.length?`<div class="fgd">${fgBar(d)}<p class="fgl">${G.map(x=>`<span><i class="fg-${x.k}"></i>${esc(x.l)} ${Math.round(x.p*100)} %</span>`).join('')}</p></div>`:''};
 /* analysis */
 /* needs of one meal: on (to plan), n (people), veg (vegetarian), lo (leftovers to take away), lp (extra portions) */
@@ -612,20 +623,24 @@ function renderWeek(){
   const leg=it=>`<p class="fgl">${it.map(x=>`<span><i class="${x.cls||''}"${x.bg?` style="background:${x.bg}"`:''}></i>${x.l}</span>`).join('')}</p>`;
   const row=(l,st,vis,txt)=>`<div class="sr ${st}"><header>${l}</header>${vis}${txt?`<span class="mv">${txt}</span>`:''}</div>`;
   /* the 5 most frequent kinds, the others grouped as « Divers » */
-  const top5=(E,col)=>{const T=E.slice(0,5).map(([n,v],j)=>({n:cap(n),v,bg:tint(col,j)}));if(E.length>5){const R=E.slice(5);T.push({n:'Divers',v:R.reduce((a,x)=>a+x[1],0),bg:`color-mix(in srgb,${col} 14%,var(--bg))`,more:R.map(x=>cap(x[0])+(x[1]>1?' ×'+x[1]:'')).join(', ')})}return T};
+  const top5=(E,col,dic)=>{const T=E.slice(0,5).map(([n,v])=>{const f=icoOf(n);return{n:cap(n),v,ic:f?f[1]:dic,bg:`color-mix(in srgb,${f?f[2]:col} 45%,var(--bg))`}});if(E.length>5){const R=E.slice(5);T.push({n:'Divers',v:R.reduce((a,x)=>a+x[1],0),bg:`color-mix(in srgb,${col} 14%,var(--bg))`,more:R.map(x=>cap(x[0])+(x[1]>1?' ×'+x[1]:'')).join(', ')})}return T};
   const tint=(c,j)=>`color-mix(in srgb,${c} ${[55,36,70,26,46,62,31][j%7]}%,var(--bg))`;
   const be=Object.entries(c.bases).sort((a,b)=>b[1]-a[1]),nb=be.reduce((a,x)=>a+x[1],0),kinds=be.length,want=Math.min(4,nb),over=be.filter(x=>x[1]>2);
   const ve=Object.entries(c.vg).sort((a,b)=>b[1]-a[1]),nvg=ve.length,wv=Math.min(5,c.n),novg=A.ds.filter(x=>!hasVeg(x.d)).length;
   const gw={};for(const x of A.ds)for(const g of foodGroups(x.d))gw[g.k]=(gw[g.k]||0)+g.p;const gt=Object.values(gw).reduce((a,b)=>a+b,0);
   const G=FG.filter(([k])=>gw[k]).map(([k,l])=>({k,l,p:gw[k]/gt}));
+  const GO=[['prot','Protéines','#ef5e5c'],['lait','Lait et fromages','#1b8fd2'],['gras','Matières grasses','#f4cd47'],['sucre','Sucreries','#f5aea2']].map(([k,l,col])=>{const m={};
+    for(const x of A.ds){const set=new Set();for(const g of x.d.ing||[]){if(fgOf(g.n)!==k)continue;const n=g.n.toLowerCase();set.add((GITEMS[k].find(([kk])=>n.includes(kk))||[0,cap(g.n)])[1])}for(const it of set)m[it]=(m[it]||0)+1}
+    return{k,l,col,E:Object.entries(m).sort((a,b)=>b[1]-a[1])}}).filter(g=>g.E.length);
   const fam=FAM.filter(m=>A.ds.some(x=>cfgOf(w,x.key).who.includes(m))),dys=c.days||[];
   const HR=[[3,'seg-ok','♥♥♥','♥♥♥'],[2,'seg-ok2','♥♥','♥♥'],[1,'seg-mid','♥','♥'],[0,'seg-no','n\'aime pas','♡'],[null,'seg-0','pas noté','?']];
   $('#meters').innerHTML=c.n?[
     G.length?row('Groupes d\'aliments','nt',bar(G.map(x=>({w:Math.round(x.p*100),cls:'fg-'+x.k,t:FGI[x.k],title:x.l+' : '+Math.round(x.p*100)+' %'})),true),''):'',
-    row('Féculents',kinds>=want&&!over.length?'ok':'no',kinds?bar(top5(be,'#a8623c').map(x=>({w:x.v,bg:x.bg,t:x.more?'···':ico(x.n),title:`${x.n} : ${x.v} repas${x.more?' ('+x.more+')':''}`})),true):'',
+    row('Féculents',kinds>=want&&!over.length?'ok':'no',kinds?bar(top5(be,'#a8623c','🍞').map(x=>({w:x.v,bg:x.bg,t:x.more?'···':x.ic,title:`${x.n} : ${x.v} repas${x.more?' ('+x.more+')':''}`})),true):'',
       `${kinds} sorte${kinds>1?'s':''} sur ${nb} repas · viser ${want} ou plus, 2 fois au plus chacune`),
-    row('Légumes',novg===0&&nvg>=wv?'ok':'no',nvg?bar(top5(ve,'#139a6c').map(x=>({w:x.v,bg:x.bg,t:x.more?'···':ico(x.n),title:`${x.n} : ${x.v} repas${x.more?' ('+x.more+')':''}`})),true):'',
+    row('Légumes',novg===0&&nvg>=wv?'ok':'no',nvg?bar(top5(ve,'#139a6c','🥦').map(x=>({w:x.v,bg:x.bg,t:x.more?'···':x.ic,title:`${x.n} : ${x.v} repas${x.more?' ('+x.more+')':''}`})),true):'',
       `${nvg} légume${nvg>1?'s':''} différent${nvg>1?'s':''} · viser ${wv} ou plus${novg?` · ${novg} repas sans légumes`:''}`),
+    ...GO.map(g=>row(g.l,'nt',bar(top5(g.E,g.col,FGI[g.k]).map(x=>({w:x.v,bg:x.bg,t:x.more?'···':x.ic,title:`${x.n} : ${x.v} repas${x.more?' ('+x.more+')':''}`})),true),'')),
     row('Légumineuses',c.leg>=1?'ok':'no',bar(A.ds.map(x=>({w:1,cls:isLeg(x.d)?'':'seg-0',bg:isLeg(x.d)?tint('#a8623c',0):'',t:isLeg(x.d)?'🫘':'',title:`${DAYS[x.i]} : ${x.d.n}`})),true),`${c.leg} repas sur ${c.n} · au moins 1 par semaine`),
     dys.length?row('Équilibre du jour',dys.some(d=>d.st==='no')?'no':'ok',bar(dys.map((d,i)=>({w:1,t:DAYS[i].slice(0,2),cls:d.st==='ok'?'seg-ok':d.st==='no'?'seg-no':'seg-0',title:DAYS[i]+' : '+(d.st==='ok'?'repas complémentaires':d.st==='no'?d.iss.join(', '):d.n?'un seul repas choisi':'aucun repas choisi')})),true),
       dys.some(d=>d.st==='no')?dys.map((d,i)=>d.st==='no'?`${DAYS[i]} : ${d.iss.join(', ')}`:'').filter(Boolean).join(' · '):'Midi et soir : féculents, protéines et légumes différents'):'',
