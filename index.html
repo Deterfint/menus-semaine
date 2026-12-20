@@ -136,7 +136,7 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .sr>header{background:none;padding:0;margin:0;border:0;position:static;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700}.sr>header::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:var(--warn)}.sr.ok>header::before{background:var(--veg)}.sr.nt>header::before{background:var(--line)}
 .sr .fgb{height:14px;margin:0}.sr .fgb i{border-radius:4px}.sr .fgb.tx{height:22px}.sr .fgb.tx i{display:grid;place-items:center;font:600 11px/1 Figtree,system-ui,sans-serif;font-style:normal;color:var(--ink);overflow:hidden}
 .sr .mv{font-size:13px;font-weight:400;line-height:1.35;color:var(--mute);white-space:normal;text-align:left}
-.sr .fgl{margin:0;gap:3px 12px;font-size:12.5px}
+.sr .fgl .dv{color:var(--mute);opacity:.85}.sr .fgl{margin:0;gap:3px 12px;font-size:12.5px}
 .sm{display:grid;grid-template-columns:1.2em 1fr 2.4em;gap:6px 8px;align-items:center;font-size:13px}.sm b{font-size:14px}.sm span:last-child{color:var(--mute);text-align:right}
 .seg-ok{background:color-mix(in srgb,var(--veg) 50%,var(--bg))}.seg-ok2{background:color-mix(in srgb,var(--veg) 28%,var(--bg))}.seg-mid{background:color-mix(in srgb,#f4cd47 40%,var(--bg))}.seg-no{background:color-mix(in srgb,var(--warn) 80%,var(--bg))}.seg-0{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
 .mr{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) minmax(0,9.5em);gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -606,6 +606,8 @@ function renderWeek(){
   const bar=(segs,tx)=>`<span class="fgb${tx?' tx':''}">${segs.map(x=>`<i class="${x.cls||''}" style="flex-grow:${x.w}${x.bg?';background:'+x.bg:''}"${x.title?` title="${esc(x.title)}"`:''}>${x.t||''}</i>`).join('')}</span>`;
   const leg=it=>`<p class="fgl">${it.map(x=>`<span><i class="${x.cls||''}"${x.bg?` style="background:${x.bg}"`:''}></i>${x.l}</span>`).join('')}</p>`;
   const row=(l,st,vis,txt)=>`<div class="sr ${st}"><header>${l}</header>${vis}${txt?`<span class="mv">${txt}</span>`:''}</div>`;
+  /* the 5 most frequent kinds, the others grouped as « Divers » */
+  const top5=(E,col)=>{const T=E.slice(0,5).map(([n,v],j)=>({n:cap(n),v,bg:tint(col,j)}));if(E.length>5){const R=E.slice(5);T.push({n:'Divers',v:R.reduce((a,x)=>a+x[1],0),bg:`color-mix(in srgb,${col} 14%,var(--bg))`,more:R.map(x=>cap(x[0])+(x[1]>1?' ×'+x[1]:'')).join(', ')})}return T};
   const tint=(c,j)=>`color-mix(in srgb,${c} ${[55,36,70,26,46,62,31][j%7]}%,var(--bg))`;
   const be=Object.entries(c.bases).sort((a,b)=>b[1]-a[1]),nb=be.reduce((a,x)=>a+x[1],0),kinds=be.length,want=Math.min(4,nb),over=be.filter(x=>x[1]>2);
   const ve=Object.entries(c.vg).sort((a,b)=>b[1]-a[1]),nvg=ve.length,wv=Math.min(5,c.n),novg=A.ds.filter(x=>!hasVeg(x.d)).length;
@@ -615,10 +617,10 @@ function renderWeek(){
   const HR=[[3,'seg-ok','♥♥♥'],[2,'seg-ok2','♥♥'],[1,'seg-mid','♥'],[0,'seg-no','n\'aime pas'],[null,'seg-0','pas noté']];
   $('#meters').innerHTML=c.n?[
     G.length?row('Groupes d\'aliments','nt',bar(G.map(x=>({w:Math.round(x.p*100),cls:'fg-'+x.k,title:x.l+' : '+Math.round(x.p*100)+' %'}))),leg(G.map(x=>({cls:'fg-'+x.k,l:`${esc(x.l)} ${Math.round(x.p*100)} %`})))):'',
-    row('Féculents',kinds>=want&&!over.length?'ok':'no',kinds?bar(be.map(([b,n],j)=>({w:n,bg:tint('#a8623c',j),title:`${cap(b)} : ${n} repas`}))):'',
-      (kinds?leg(be.map(([b,n],j)=>({bg:tint('#a8623c',j),l:`${esc(cap(b))} ×${n}`}))):'')+`${kinds} sorte${kinds>1?'s':''} sur ${nb} repas · viser ${want} ou plus, 2 fois au plus chacune`),
-    row('Légumes',novg===0&&nvg>=wv?'ok':'no',(nvg?bar(ve.map(([v,n],j)=>({w:n,bg:tint('#139a6c',j),title:`${cap(v)} : ${n} repas`}))):'')+'',
-      (nvg?leg(ve.map(([v,n],j)=>({bg:tint('#139a6c',j),l:`${esc(cap(v))}${n>1?' ×'+n:''}`}))):'')+`${nvg} légume${nvg>1?'s':''} différent${nvg>1?'s':''} · viser ${wv} ou plus${novg?` · ${novg} repas sans légumes`:''}`),
+    row('Féculents',kinds>=want&&!over.length?'ok':'no',kinds?bar(top5(be,'#a8623c').map(x=>({w:x.v,bg:x.bg,title:`${x.n} : ${x.v} repas${x.more?' ('+x.more+')':''}`}))):'',
+      (kinds?leg(top5(be,'#a8623c').map(x=>({bg:x.bg,l:`${esc(x.n)} ×${x.v}`}))):'')+`${kinds} sorte${kinds>1?'s':''} sur ${nb} repas · viser ${want} ou plus, 2 fois au plus chacune`),
+    row('Légumes',novg===0&&nvg>=wv?'ok':'no',(nvg?bar(top5(ve,'#139a6c').map(x=>({w:x.v,bg:x.bg,title:`${x.n} : ${x.v} repas${x.more?' ('+x.more+')':''}`}))):'')+'',
+      (nvg?leg(top5(ve,'#139a6c').map(x=>({bg:x.bg,l:`${esc(x.n)}${x.v>1?' ×'+x.v:''}`}))):'')+`${nvg} légume${nvg>1?'s':''} différent${nvg>1?'s':''} · viser ${wv} ou plus${novg?` · ${novg} repas sans légumes`:''}`),
     row('Légumineuses',c.leg>=1?'ok':'no',bar(A.ds.map(x=>({w:1,cls:isLeg(x.d)?'':'seg-0',bg:isLeg(x.d)?tint('#a8623c',0):'',title:`${DAYS[x.i]} : ${x.d.n}`}))),`${c.leg} repas sur ${c.n} · au moins 1 par semaine`),
     dys.length?row('Équilibre du jour',dys.some(d=>d.st==='no')?'no':'ok',bar(dys.map((d,i)=>({w:1,t:DAYS[i].slice(0,2),cls:d.st==='ok'?'seg-ok':d.st==='no'?'seg-no':'seg-0',title:DAYS[i]+' : '+(d.st==='ok'?'repas complémentaires':d.st==='no'?d.iss.join(', '):d.n?'un seul repas choisi':'aucun repas choisi')})),true),
       dys.some(d=>d.st==='no')?dys.map((d,i)=>d.st==='no'?`${DAYS[i]} : ${d.iss.join(', ')}`:'').filter(Boolean).join(' · '):'Midi et soir : féculents, protéines et légumes différents'):'',
