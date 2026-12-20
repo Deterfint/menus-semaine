@@ -350,7 +350,10 @@ const LS='menus-semaine-v1';
 const CFG=window.MENUS_CONFIG||{};
 const SYNC=!!(CFG.url&&CFG.key);
 let fam=null;try{fam=localStorage.getItem(LS+'-fam')}catch(e){}
-let joined=false;{const m=location.hash.match(/^#k=([A-Za-z0-9_-]{16,})/);if(m){joined=m[1]!==fam;fam=m[1];try{localStorage.setItem(LS+'-fam',fam)}catch(e){}history.replaceState(null,'',location.pathname+'#semaine')}}
+/* the family key also stays in the address (?k=), so a home-screen icon (own storage on iPhone) opens the family's menus */
+const urlFor=(h)=>location.pathname+(fam?'?k='+fam:'')+(h||'#semaine');
+let joined=false;{const m=location.hash.match(/^#k=([A-Za-z0-9_-]{16,})/)||location.search.match(/[?&]k=([A-Za-z0-9_-]{16,})/);if(m){joined=m[1]!==fam;fam=m[1];try{localStorage.setItem(LS+'-fam',fam)}catch(e){}}
+  history.replaceState(null,'',urlFor(/^#k=/.test(location.hash)?'#semaine':location.hash))}
 const online=()=>SYNC&&!!fam;
 let loadedD=!online(),seq=0,pending=0;const dirty=new Set();
 const status=t=>{$('#st').textContent=t};
@@ -409,7 +412,7 @@ function openFamily(){
   else body=`<p>Crée l'espace famille sur cet appareil : tes recettes et menus actuels y seront copiés, puis tu recevras un lien d'invitation à envoyer aux autres.</p><div class="row"><button class="btn p" data-act="mkfam">Créer l'espace famille</button></div><p style="margin-top:18px">Tu as reçu un lien d'invitation ? Ouvre-le simplement, ou colle-le ici :</p><form class="row" id="jf"><input id="jl" placeholder="Lien d'invitation" aria-label="Lien d'invitation" style="flex:1 1 14em"><button class="btn">Rejoindre</button></form>`;
   dc.innerHTML=head('Partage familial')+body;show();
 }
-function joinFam(k){fam=k;try{localStorage.setItem(LS+'-fam',fam)}catch(e){}location.hash='#semaine';location.reload()}
+function joinFam(k){fam=k;try{localStorage.setItem(LS+'-fam',fam)}catch(e){}history.replaceState(null,'',urlFor());location.reload()}
 /* ingredients */
 const UN="kg|g|ml|cl|dl|l|c\\.\\s?à\\s?s\\.?|c\\.\\s?à\\s?c\\.?|cs|cc|pincées?|bottes?|gousses?|tranches?|boîtes?|sachets?|bouquets?|branches?|pièces?|pces?|tasses?|verres?";
 const RX=new RegExp(`^([\\d.,/½¼¾]+)?\\s*(?:(${UN})\\s+)?(?:de\\s+|d')?(.+)$`,'i');
@@ -801,8 +804,8 @@ dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
     case'edit':openEditor(id);break;
     case'cpinv':navigator.clipboard.writeText(inviteLink()).then(()=>{$('#fmsg').textContent='Lien copié.'},()=>{$('#il').select()});break;
     case'shinv':navigator.share({title:'Meny',text:'Rejoins nos menus sur Meny :',url:inviteLink()}).catch(()=>{});break;
-    case'leave':if(a.dataset.sure){try{localStorage.removeItem(LS+'-fam')}catch(e){}location.reload()}else{a.dataset.sure='1';a.textContent='Confirmer : cet appareil ne sera plus synchronisé'}break;
-    case'mkfam':{const b=crypto.getRandomValues(new Uint8Array(18));fam=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_');try{localStorage.setItem(LS+'-fam',fam)}catch(e){}
+    case'leave':if(a.dataset.sure){try{localStorage.removeItem(LS+'-fam')}catch(e){}history.replaceState(null,'',location.pathname+'#semaine');location.reload()}else{a.dataset.sure='1';a.textContent='Confirmer : cet appareil ne sera plus synchronisé'}break;
+    case'mkfam':{const b=crypto.getRandomValues(new Uint8Array(18));fam=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_');try{localStorage.setItem(LS+'-fam',fam)}catch(e){}history.replaceState(null,'',urlFor(location.hash));
       Promise.all([...Object.keys(S.dishes).map(id=>send('dishes/'+id)),...Object.keys(S.weeks).map(k=>send('weeks/'+k)),send('settings/main')]).then(()=>{loadedD=true;openFamily();pull();setInterval(pull,30000)});break}
     case'del':if(a.dataset.sure){delDish(id);dlg.close()}else{a.dataset.sure='1';a.textContent='Confirmer la suppression'}break;
   }
