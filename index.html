@@ -82,7 +82,8 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .slot .ml{font-size:13px;color:var(--mute);font-weight:600}
 .slot .nm{font-family:"Young Serif",Georgia,serif;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .fgb{display:flex;gap:2px;width:100%;height:10px;margin:2px 0}.fgb i{flex:1 1 0;min-width:5px;border-radius:3px}
-.fg-prot{background:#ef5e5c}.fg-lait{background:#1b8fd2}.fg-fec{background:#a8623c}.fg-gras{background:#f4cd47}.fg-fl{background:#139a6c}.fg-sucre{background:#f5aea2}
+.fg-prot{background:color-mix(in srgb,#ef5e5c 50%,var(--bg))}.fg-lait{background:color-mix(in srgb,#1b8fd2 50%,var(--bg))}.fg-fec{background:color-mix(in srgb,#a8623c 50%,var(--bg))}.fg-gras{background:color-mix(in srgb,#f4cd47 50%,var(--bg))}.fg-fl{background:color-mix(in srgb,#139a6c 50%,var(--bg))}.fg-sucre{background:color-mix(in srgb,#f5aea2 50%,var(--bg))}
+.fgd{margin-top:12px}.fgd .fgb{height:14px}.fgd .fgb i{border-radius:4px}.fgd .fgl{margin-top:6px}
 .fgl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.fgl span{display:inline-flex;align-items:center;gap:6px}.fgl i{width:14px;height:9px;border-radius:3px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
@@ -475,6 +476,7 @@ function foodGroups(d){const w={};for(const g of d.ing||[]){const k=fgOf(g.n);if
   const tot=Object.values(w).reduce((a,b)=>a+b,0);if(!tot)return[];
   return FG.filter(([k])=>w[k]>0).map(([k,l])=>({k,l,p:w[k]/tot}))}
 const fgBar=d=>{const G=foodGroups(d);return G.length?`<span class="fgb" role="img" aria-label="${esc(G.map(x=>x.l+' '+Math.round(x.p*100)+' %').join(', '))}">${G.map(x=>`<i class="fg-${x.k}" style="flex-grow:${Math.round(x.p*100)}" title="${esc(x.l)} : ${Math.round(x.p*100)} %"></i>`).join('')}</span>`:''};
+const fgDetail=d=>{const G=foodGroups(d);return G.length?`<div class="fgd">${fgBar(d)}<p class="fgl">${G.map(x=>`<span><i class="fg-${x.k}"></i>${esc(x.l)} ${Math.round(x.p*100)} %</span>`).join('')}</p></div>`:''};
 /* analysis */
 /* needs of one meal: on (to plan), n (people), veg (vegetarian), lo (leftovers to take away), lp (extra portions) */
 function cfgOf(w,key){const c=(w.cfg&&w.cfg[key])||{},who=Array.isArray(c.who)?FAM.filter(m=>c.who.includes(m)):FAM;return{on:c.on!==false,who,n:c.n||(Array.isArray(c.who)?Math.max(1,who.length):S.settings.people),veg:c.veg!==false,lo:!!c.lo,lp:c.lp||1,own:!!c.n}}
@@ -585,7 +587,7 @@ function slotInner(w,i,m){
   const d=S.dishes[s.d];
   if(!d)return`<button class="slot" data-slot="${key}">${ml}<span class="nm">Recette supprimée</span></button>`;
   const t=typeOf(d);
-  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span>${fgBar(d)}<span class="meta">${esc((bases(d).length?bases(d):prots(d)).join(', '))}</span>${bdg}${c.veg&&t!=='vege'?'<span class="wn">Repas prévu végétarien</span>':''}</button>`;
+  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span>${fgBar(d)}${bdg}${c.veg&&t!=='vege'?'<span class="wn">Repas prévu végétarien</span>':''}</button>`;
 }
 function renderWeek(){
   const st=S.settings,w=wk(cur),mon=fromKey(cur),today=keyOf(new Date());
@@ -630,7 +632,7 @@ function renderRecipes(){
   const list=Object.values(S.dishes).filter(d=>(rf.t==='all'||typeOf(d)===rf.t)&&(!q||norm(d.n+' '+prots(d).join(' ')+' '+bases(d).join(' ')+' '+vegs(d).join(' ')+' '+(d.ing||[]).map(g=>g.n).join(' ')).includes(q))).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
   $('#exnote').hidden=!Object.keys(S.dishes).some(id=>id.startsWith('ex'));
   const nk=keyOf(addDays(fromKey(thisWeek()),7));
-  $('#cards').innerHTML=list.length?list.map(d=>{const t=typeOf(d),w=weeksAgo(d.id,nk),ago=w===null?null:w-1;return`<button class="card" data-rec="${esc(d.id)}"><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="serif">${esc(d.n)}</span><span class="meta">${esc(cap(prots(d).join(', ')||'sans protéine'))} · ${esc(bases(d).join(', ')||'sans féculent')}${d.t?` · ${esc(d.t)} min`:''}</span>${vegs(d).length?`<span class="meta c-vege">${esc(cap(vegs(d).join(', ')))}</span>`:''}${isLo(d)?'<span class="meta">Se garde en restes</span>':''}${Object.keys(likesOf(d)).length?`<span class="meta likes">${FAM.filter(m=>likesOf(d)[m]!=null).map(m=>`<span><b>${m}</b> <span class="h">${hearts(likesOf(d)[m])}</span></span>`).join('')}</span>`:''}<span class="meta">${ago===null?'Jamais planifié':ago===0?'Au menu cette semaine':`Dernière fois il y a ${ago} sem.`}</span></button>`}).join(''):`<p class="note">${Object.keys(S.dishes).length?'Aucune recette ne correspond.':'Aucune recette pour l\'instant : crée la première avec « Nouvelle recette ».'}</p>`;
+  $('#cards').innerHTML=list.length?list.map(d=>{const t=typeOf(d),w=weeksAgo(d.id,nk),ago=w===null?null:w-1;return`<button class="card" data-rec="${esc(d.id)}"><span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}</span><span class="serif">${esc(d.n)}</span>${fgBar(d)}<span class="meta">${esc(cap(prots(d).join(', ')||'sans protéine'))} · ${esc(bases(d).join(', ')||'sans féculent')}${d.t?` · ${esc(d.t)} min`:''}</span>${vegs(d).length?`<span class="meta c-vege">${esc(cap(vegs(d).join(', ')))}</span>`:''}${isLo(d)?'<span class="meta">Se garde en restes</span>':''}${Object.keys(likesOf(d)).length?`<span class="meta likes">${FAM.filter(m=>likesOf(d)[m]!=null).map(m=>`<span><b>${m}</b> <span class="h">${hearts(likesOf(d)[m])}</span></span>`).join('')}</span>`:''}<span class="meta">${ago===null?'Jamais planifié':ago===0?'Au menu cette semaine':`Dernière fois il y a ${ago} sem.`}</span></button>`}).join(''):`<p class="note">${Object.keys(S.dishes).length?'Aucune recette ne correspond.':'Aucune recette pour l\'instant : crée la première avec « Nouvelle recette ».'}</p>`;
 }
 /* shopping period: settings.shop = {weekKey:[day indexes]}; nothing chosen for the shown weeks = the whole displayed week */
 const shopWeeks=()=>[0,1,2].map(n=>keyOf(addDays(fromKey(cur),7*n)));
@@ -703,7 +705,7 @@ function openRecipe(id){
   pk.slot=null;
   const ppl=S.settings.people,f=ppl/(d.s||4),t=typeOf(d);
   const steps=(d.st||'').split('\n').map(s=>s.trim()).filter(Boolean);
-  dc.innerHTML=head(esc(d.n),`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}${isLo(d)?' · bon en restes':''}${prots(d).length?' · '+esc(prots(d).join(', ')):''}${bases(d).length?' · '+esc(bases(d).join(', ')):''}${d.t?` · ${esc(d.t)} min`:''}</span>`)+
+  dc.innerHTML=head(esc(d.n),`<span class="chip c-${t}"><span class="dot"></span>${TYPE[t]}${isLo(d)?' · bon en restes':''}${prots(d).length?' · '+esc(prots(d).join(', ')):''}${bases(d).length?' · '+esc(bases(d).join(', ')):''}${d.t?` · ${esc(d.t)} min`:''}</span>`)+fgDetail(d)+
     (vegs(d).length?`<div class="vg ro" style="margin-top:12px">${vegs(d).map(v=>`<span>${esc(cap(v))}</span>`).join('')}</div>`:'<p class="note" style="margin:10px 0 0">Aucun légume indiqué.</p>')+
     `<p class="likes">${FAM.map(m=>`<span><b>${m}</b> <span class="h${likesOf(d)[m]==null?' nr':''}">${hearts(likesOf(d)[m])}</span></span>`).join('')}</p>`+
     (nearOf(d).length?`<p class="note" style="margin:8px 0 0">Recettes proches : ${nearOf(d).map(id=>`<button class="lnk" data-act="rec" data-id="${esc(id)}">${esc(S.dishes[id].n)}</button>`).join(', ')}</p>`:'')+
