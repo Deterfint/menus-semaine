@@ -59,7 +59,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .day{display:flex;flex-direction:column;gap:8px}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:4px 2px;border-bottom:3px solid var(--line)}
-.dh b{font-weight:700}.dh span{color:var(--mute);font-size:14px;white-space:nowrap}
+.dh .dn{display:none}.dh b{font-weight:700}.dh span{color:var(--mute);font-size:14px;white-space:nowrap}
 .day.today .dh{border-color:var(--mus)}
 .slots{display:flex;flex-direction:column;gap:8px;flex:1}
 .slot{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:112px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);width:100%;transition:transform .15s}
@@ -83,13 +83,13 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .slot .nm{font-family:"Young Serif",Georgia,serif;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .fgb{display:flex;gap:2px;width:100%;height:20px;margin:2px 0}.fgb i{flex:1 1 0;min-width:5px;border-radius:4px;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:12px;line-height:1}
 .fg-prot{background:color-mix(in srgb,#ef5e5c 50%,var(--bg))}.fg-lait{background:color-mix(in srgb,#1b8fd2 50%,var(--bg))}.fg-fec{background:color-mix(in srgb,#a8623c 50%,var(--bg))}.fg-gras{background:color-mix(in srgb,#f4cd47 50%,var(--bg))}.fg-fl{background:color-mix(in srgb,#139a6c 50%,var(--bg))}.fg-sucre{background:color-mix(in srgb,#f5aea2 50%,var(--bg))}
-.slot .fgb{margin-top:auto}.fgd{margin-top:12px}.fgd .fgb{height:26px}.fgd .fgb i{font-size:15px}.fgd .fgb i{border-radius:4px}.fgd .fgl{margin-top:6px}
+.slot .fgb{margin-top:auto;height:10px}.fgd{margin-top:12px}.fgd .fgb{height:26px}.fgd .fgb i{font-size:15px}.fgd .fgb i{border-radius:4px}.fgd .fgl{margin-top:6px}
 .fgl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.fgl span{display:inline-flex;align-items:center;gap:6px}.fgl i{width:14px;height:9px;border-radius:3px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
 .c-vege{color:var(--veg)}.c-poisson{color:var(--fish)}.c-viande{color:var(--meat)}.c-free{color:var(--mute)}
 .wn{font-size:13px;color:var(--warn);font-weight:600}
-@media(max-width:980px){.board{grid-template-columns:minmax(0,1fr)}.day{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px}.dh{flex-direction:column;justify-content:center;border-bottom:0;border-left:3px solid var(--line);padding-left:10px}.day.today .dh{border-color:var(--mus)}.slots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.slot{min-height:76px}}
+@media(max-width:980px){.board{grid-template-columns:minmax(0,1fr)}.day{display:grid;grid-template-columns:1.9em minmax(0,1fr);gap:8px}.dh{writing-mode:vertical-rl;transform:rotate(180deg);flex-direction:row;justify-content:center;align-items:center;gap:6px;border-bottom:0;border-right:3px solid var(--line);padding:0 4px 0 0}.dh span{display:none}.dh .dn{display:inline;font-style:normal;color:var(--mute);font-size:14px}.day.today .dh{border-color:var(--mus)}.slots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.slot{min-height:76px}}
 @media(prefers-reduced-motion:reduce){.slot{transition:none}.slot:hover{transform:none}}
 .needs{background:var(--paper);border-radius:14px;padding:2px 16px 6px;margin:0 0 18px}
 .needs summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
@@ -488,7 +488,7 @@ const GITEMS={prot:[['tofu','Tofu'],['œuf','Œufs'],['oeuf','Œufs'],['végéta
   sucre:[['miel','Miel'],['chocolat','Chocolat'],['confiture','Confiture'],['sucre','Sucre'],['sirop','Sirop']]};
 const icoOf=n=>{n=n.toLowerCase();return ICO.find(([k])=>n===k)||ICO.find(([k])=>n.includes(k))};
 const ico=n=>{const f=icoOf(n);return f?f[1]:'•'};
-const fgBar=d=>{const G=foodGroups(d);return G.length?`<span class="fgb" role="img" aria-label="${esc(G.map(x=>x.l+' '+Math.round(x.p*100)+' %').join(', '))}">${G.map(x=>`<i class="fg-${x.k}" style="flex-grow:${Math.round(x.p*100)}" title="${esc(x.l)} : ${Math.round(x.p*100)} %">${FGI[x.k]}</i>`).join('')}</span>`:''};
+const fgBar=(d,noIco)=>{const G=foodGroups(d);return G.length?`<span class="fgb" role="img" aria-label="${esc(G.map(x=>x.l+' '+Math.round(x.p*100)+' %').join(', '))}">${G.map(x=>`<i class="fg-${x.k}" style="flex-grow:${Math.round(x.p*100)}" title="${esc(x.l)} : ${Math.round(x.p*100)} %">${noIco?'':FGI[x.k]}</i>`).join('')}</span>`:''};
 const fgDetail=d=>{const G=foodGroups(d);return G.length?`<div class="fgd">${fgBar(d)}<p class="fgl">${G.map(x=>`<span><i class="fg-${x.k}"></i>${esc(x.l)} ${Math.round(x.p*100)} %</span>`).join('')}</p></div>`:''};
 /* analysis */
 /* needs of one meal: on (to plan), n (people), veg (vegetarian), lo (leftovers to take away), lp (extra portions) */
@@ -600,7 +600,7 @@ function slotInner(w,i,m){
   const d=S.dishes[s.d];
   if(!d)return`<button class="slot" data-slot="${key}">${ml}<span class="nm">Recette supprimée</span></button>`;
   const t=typeOf(d);
-  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span>${bdg}${c.veg&&t!=='vege'?'<span class="wn">Repas prévu végétarien</span>':''}${fgBar(d)}</button>`;
+  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span>${bdg}${c.veg&&t!=='vege'?'<span class="wn">Repas prévu végétarien</span>':''}${fgBar(d,true)}</button>`;
 }
 function renderWeek(){
   const st=S.settings,w=wk(cur),mon=fromKey(cur),today=keyOf(new Date());
@@ -609,7 +609,7 @@ function renderWeek(){
   const nD=Object.keys(S.dishes).length;
   $('#fill').hidden=!nD;
   $('#start').innerHTML=!ready()?'<div class="start"><p>Chargement de vos menus…</p></div>':nD?'':`<div class="start"><p><b>Aucune recette pour l'instant.</b> Commence avec 16 recettes familiales d'exemple (une semaine déjà entamée), ou crée la tienne.</p><span class="row" style="margin:0"><button class="btn p" data-act="seed">Ajouter les exemples</button><button class="btn" data-act="new">Créer une recette</button></span></div>`;
-  $('#board').innerHTML=DAYS.map((dn,i)=>{const dt=addDays(mon,i);return`<div class="day${keyOf(dt)===today?' today':''}"><div class="dh"><b>${dn}</b><span>${fmt(dt)}</span></div><div class="slots">${st.meals.map(m=>slotHTML(w,i,m)).join('')}</div></div>`}).join('');
+  $('#board').innerHTML=DAYS.map((dn,i)=>{const dt=addDays(mon,i);return`<div class="day${keyOf(dt)===today?' today':''}"><div class="dh"><b>${dn}</b><span>${fmt(dt)}</span><em class="dn">${dt.getDate()}</em></div><div class="slots">${st.meals.map(m=>slotHTML(w,i,m)).join('')}</div></div>`}).join('');
   $('#needs tbody').innerHTML=DAYS.flatMap((dn,i)=>st.meals.map(m=>{const key=i+'-'+m,c=cfgOf(w,key),dis=c.on?'':' disabled';
     return`<tr class="${c.on?'':'offr'}"><th scope="row">${st.meals.length>1?dn.slice(0,3)+'. '+MEALS[m].toLowerCase():dn}</th><td><input type="checkbox" data-cs="${key}" data-cf="on" aria-label="${dn} ${MEALS[m]} : repas à prévoir"${c.on?' checked':''}></td><td><span class="who">${FAM.map(f=>`<label><input type="checkbox" data-cs="${key}" data-cf="who" data-m="${f}"${c.who.includes(f)?' checked':''}${dis}>${f}</label>`).join('')}</span></td><td><input type="number" min="1" max="30" data-cs="${key}" data-cf="n" value="${c.n}" aria-label="Personnes"${dis}></td><td><input type="checkbox" data-cs="${key}" data-cf="veg" aria-label="Végétarien"${c.veg?' checked':''}${dis}></td><td><span class="lo"><input type="checkbox" data-cs="${key}" data-cf="lo" aria-label="Restes à emporter"${c.lo?' checked':''}${dis}>${c.lo&&c.on?`<label>+<input type="number" min="1" max="10" data-cs="${key}" data-cf="lp" value="${c.lp}" aria-label="Portions en plus"> port.</label>`:''}</span></td></tr>`})).join('');
   const nOn=DAYS.reduce((a,_,i)=>a+st.meals.filter(m=>cfgOf(w,i+'-'+m).on).length,0);
