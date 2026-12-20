@@ -195,10 +195,12 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .li .tb{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;font:inherit;color:inherit;padding:8px 0;cursor:pointer;min-width:0}
 .li .ic{font-size:20px;width:1.4em;text-align:center;flex:none}.li .n{flex:1;min-width:0}.li small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li .q{white-space:nowrap;font-weight:600}.li .del{border:0;background:none;color:var(--mute);font-size:20px;min-width:40px;min-height:40px;cursor:pointer}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
-.tile{aspect-ratio:1;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;font:inherit;cursor:pointer;background:color-mix(in srgb,var(--meat) 78%,var(--bg));color:#fff;transition:transform .12s}
-.tile:active{transform:scale(.94)}.tile .ic{font-size:34px;line-height:1}.tile .n{font-weight:700;font-size:14px;line-height:1.15;overflow-wrap:anywhere}.tile .q{font-size:12px;opacity:.9}
-.tile.done{background:color-mix(in srgb,var(--veg) 40%,var(--bg));color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:10px}
+.tile{min-height:84px;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;text-align:center;font:inherit;cursor:pointer;background:#4f7f88;color:#fff;transition:transform .12s,background .2s;-webkit-tap-highlight-color:transparent}
+.tile:active{transform:scale(.93)}.tile .ld{width:32px;height:32px}.tile .n{font-weight:600;font-size:13px;line-height:1.15;overflow-wrap:anywhere}.tile .q{font-size:11.5px;opacity:.85}
+.tile.done{background:color-mix(in srgb,#4f7f88 14%,var(--bg));color:var(--mute)}.tile.done .ld{opacity:.7}
+.ld{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}.li .ld{width:24px;height:24px;color:#4f7f88}
+#v-courses.incourse .frommenu,#v-courses.incourse .addf,#v-courses.incourse .bnote{display:none}#v-courses.incourse .shop{grid-template-columns:minmax(0,1fr);padding-top:14px}#v-courses.incourse #boughtw{margin-top:18px}#v-courses.incourse #boughtw h3{font-size:16px;color:var(--mute)}
 #boughtw{margin-top:26px}#bought .li{opacity:.6}#bought .li .n{text-decoration:line-through}
 .empty-l{color:var(--mute);padding:14px 0}
 .big{font-size:18px;min-height:52px;width:100%}
@@ -295,12 +297,12 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
     <div class="shop">
       <div class="lst">
         <div class="lsth"><h2>Liste de courses <span id="lcount"></span></h2>
-          <div class="seg" role="group" aria-label="Affichage"><button type="button" data-lv="list">Liste</button><button type="button" data-lv="tiles">Tuiles</button></div></div>
+          <div class="seg" role="group" aria-label="Affichage"><button type="button" data-lv="list">Liste</button><button type="button" data-lv="tiles">En course</button></div></div>
         <form id="addf" class="addf" autocomplete="off"><input id="addn" list="ingl" placeholder="Ajouter un article : lait, pommes…" aria-label="Article à ajouter" required><input id="addq" placeholder="Qté" aria-label="Quantité (facultatif)"><button class="btn p">Ajouter</button></form>
         <datalist id="ingl"></datalist>
         <div id="tobuy"></div>
         <div id="boughtw"><div class="lsth"><h3 class="serif">Récemment achetés</h3><button type="button" class="dall" id="clrb">Vider</button></div>
-          <p class="note" style="margin:0 0 8px">Touche un article pour le remettre sur la liste.</p><div id="bought"></div></div>
+          <p class="note bnote" style="margin:0 0 8px">Touche un article pour le remettre sur la liste.</p><div id="bought"></div></div>
       </div>
       <aside class="frommenu">
         <h2 id="shead">Depuis les menus</h2>
@@ -415,7 +417,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1797781498';
+const APP_V='1797782387';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -694,6 +696,59 @@ function shopItems(){
   }
   return Object.values(map).map(it=>({...it,r:rayon(it.n),qt:fmtQ(it.fam,it.q)})).sort((a,b)=>RAY_ORDER.indexOf(a.r)-RAY_ORDER.indexOf(b.r)||a.n.localeCompare(b.n,'fr'));
 }
+/* line drawings for the shopping list (24×24, stroke) */
+const LD={
+ tomate:'<circle cx="12" cy="13.5" r="7.5"/><path d="M9 6.5l3 2 3-2M12 8.5V4.5"/>',
+ carotte:'<path d="M4 20 13 8.5a3.2 3.2 0 0 1 2.5 2.5Z"/><path d="M15 9l3-4M15.6 10.2 20 8.5M14 8.3l.3-4.3M8.5 15l1.5 1M10.5 12.5l1.3 1"/>',
+ feuille:'<path d="M5 19C5 11 10 5 19 5c0 9-6 14-14 14z"/><path d="M5 19 14 10M10 14h3M12 12V9"/>',
+ herbe:'<path d="M12 21V8"/><path d="M12 12c-3 0-5-2-5-5 3 0 5 2 5 5zM12 16c3 0 5-2 5-5-3 0-5 2-5 5zM12 8c0-2 1-4 3-5"/>',
+ concombre:'<path d="M5.5 18.5c-2-2-.5-5 3-8.5s6.5-5 8.5-3 .5 5-3 8.5-6.5 5-8.5 3z"/><path d="M9 13h.01M12 10.5h.01M12 14h.01M15 11h.01"/>',
+ champignon:'<path d="M4 12a8 7 0 0 1 16 0z"/><path d="M9.5 12v6a2.5 2.5 0 0 0 5 0v-6"/>',
+ poivron:'<path d="M7 9c-2 1-3 4-2 7s3 4 5 3c1 1 3 1 4 0 2 1 4 0 5-3s0-6-2-7c-2-1-4 0-5 1-1-1-3-2-5-1z"/><path d="M12 10V6l2-2"/>',
+ oignon:'<path d="M12 4c-1 3-6 5-6 10a6 6 0 0 0 12 0c0-5-5-7-6-10z"/><path d="M12 9c-1.5 2-2.5 3.5-2.5 6M10 20.5h4"/>',
+ avocat:'<path d="M12 3c-3 0-4 4-5 7-2 3-2 6 0 8.5s8 2.5 10 0 2-5.5 0-8.5c-1-3-2-7-5-7z"/><circle cx="12" cy="15" r="2.5"/>',
+ brocoli:'<path d="M7.5 12.5a3 3 0 0 1 0-6 4.5 4.5 0 0 1 9 0 3 3 0 0 1 0 6z"/><path d="M10 12.5l1 7.5h2l1-7.5"/>',
+ patate:'<ellipse cx="12" cy="12" rx="8.5" ry="6" transform="rotate(-20 12 12)"/><path d="M9 10.5h.01M14.5 13h.01M11 14.5h.01"/>',
+ citron:'<ellipse cx="12" cy="12" rx="8" ry="5.5" transform="rotate(-30 12 12)"/><path d="M17.5 6.5 19.5 4.5M4.5 19.5l2-2"/>',
+ pomme:'<path d="M12 7.5c-2-1-6-1-7 3s1 9 4 10c1 .4 2 0 3-.5 1 .5 2 .9 3 .5 3-1 5-6 4-10s-5-4-7-3z"/><path d="M12 7.5V4M12 5.5c1-2 3-2 4-1"/>',
+ banane:'<path d="M5 5c-1 9 4 14 13 13l1.5-1.5C12 17 8 12 7 5z"/><path d="M5 5 7 5"/>',
+ raisin:'<circle cx="9.5" cy="9" r="2.2"/><circle cx="14.5" cy="9" r="2.2"/><circle cx="12" cy="13" r="2.2"/><circle cx="7.5" cy="13" r="2.2"/><circle cx="16.5" cy="13" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><path d="M12 6.5V3"/>',
+ fraise:'<path d="M12 8c-4 0-7 1-7 4 0 4 4 8 7 9 3-1 7-5 7-9 0-3-3-4-7-4z"/><path d="M9 6l3 2 3-2M12 8V4.5M10 12h.01M14 12h.01M12 15h.01"/>',
+ pois:'<path d="M3 15.5c4-6 12-9 18-8.5-2 6-10 10.5-18 8.5z"/><circle cx="9" cy="13" r="1.4"/><circle cx="13" cy="11.5" r="1.4"/><circle cx="17" cy="10" r="1.4"/>',
+ mais:'<path d="M12 3c-3 2-4 6-4 10s2 7 4 8c2-1 4-4 4-8s-1-8-4-10z"/><path d="M8 15c-2-1-3-3-3-5.5M16 15c2-1 3-3 3-5.5M10 9h4M9.5 13h5"/>',
+ aubergine:'<path d="M15 7c-4-1-9 3-10 8s2 6 5 5 8-5 8-9c0-2-1-3-3-4z"/><path d="M15 7l1-2.5 3 1"/>',
+ courge:'<path d="M12 7c-5 0-8.5 3-8.5 7s3.5 6 8.5 6 8.5-2 8.5-6-3.5-7-8.5-7z"/><path d="M12 7c-2 3-2 10 0 13M12 7c2 3 2 10 0 13M12 7V4"/>',
+ pain:'<path d="M4 11a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4c0 1-.8 1.5-1.5 1.5V19h-13v-6.5C4.8 12.5 4 12 4 11z"/><path d="M9 10l1 2M13 10l1 2"/>',
+ pates:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 12c0-3 1-5.5 1-8M12 12c0-3-1-5 0-8M16 12c0-3 1-5 0-8"/>',
+ riz:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M5.5 12a6.5 4.5 0 0 1 13 0"/><path d="M10 10h.01M13 9h.01"/>',
+ sac:'<path d="M7 5h10l1 3v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8z"/><path d="M6 8h12M10 13h4"/>',
+ conserve:'<ellipse cx="12" cy="6" rx="6" ry="2"/><path d="M6 6v12c0 1.1 2.7 2 6 2s6-.9 6-2V6"/><path d="M6 10.5c0 1.1 2.7 2 6 2s6-.9 6-2"/>',
+ oeuf:'<path d="M12 3c-4 0-7 6-7 11a7 7 0 0 0 14 0c0-5-3-11-7-11z"/>',
+ fromage:'<path d="M3 17 18 8l3 2v8H3z"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="12.5" r="1"/><circle cx="17" cy="16" r=".8"/>',
+ lait:'<path d="M8 8l2-4h4l2 4v12H8z"/><path d="M8 8h8M10.5 12.5h3"/>',
+ yaourt:'<path d="M6 7h12l-1.5 13h-9z"/><path d="M5 7h14M9 11h6"/>',
+ beurre:'<path d="M4 14l4-5h12l-4 5z"/><path d="M4 14v4h12v-4M16 18l4-5V9"/>',
+ poisson:'<path d="M6 12c3-4 6-5 9-5 4 0 6 3 6 5s-2 5-6 5c-3 0-6-1-9-5z"/><path d="M6 12 2.5 9v6z"/><circle cx="16.5" cy="11" r=".8"/>',
+ viande:'<path d="M5 9c1-3 6-5 10-4s6 4 5 7-3 6-7 7-9-1-9-4 0-3 1-6z"/><circle cx="14" cy="10" r="2"/>',
+ poulet:'<path d="M18 4a5 5 0 0 1 0 8c-1.5 1.4-3.6 1.6-5.2.8L9 16.6"/><path d="M18 4a5 5 0 0 0-6.4 6.4L7.8 14"/><circle cx="6.8" cy="17.2" r="1.8"/>',
+ tofu:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+ huile:'<path d="M10 3h4v3l2 3v11H8V9l2-3z"/><path d="M8 13h8"/>',
+ epice:'<path d="M8 8h8v12H8z"/><path d="M9 4h6l1 4H8z"/><path d="M11 6h.01M13 6h.01M10 13h4"/>',
+ bonbon:'<circle cx="12" cy="12" r="4"/><path d="M8.5 10 4 7.5v9L8.5 14M15.5 10 20 7.5v9L15.5 14"/>',
+ chocolat:'<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M6 9h12M6 15h12M12 3v18"/>',
+ cafe:'<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2 2 0 0 1 0 4H16M9 3.5v3M12.5 3.5v3"/>',
+ verre:'<path d="M8 3h8l-1 7a3 3 0 0 1-6 0z"/><path d="M12 13v7M9 20h6"/>',
+ bouteille:'<path d="M10 2.5h4V6c2 1 3 2.5 3 5v10H7V11c0-2.5 1-4 3-5z"/><path d="M7 13h10"/>',
+ papier:'<ellipse cx="8" cy="11" rx="4" ry="6"/><path d="M8 5h9c2.2 0 4 2.7 4 6s-1.8 6-4 6H8"/><circle cx="8" cy="11" r="1.3"/>',
+ menage:'<path d="M8.5 10h7v10h-7z"/><path d="M10 10V6.5h3.5L17 8.5M17 4.5l2-1M17 6.5h2.5"/>',
+ panier:'<path d="M3.5 9h17l-2 11h-13z"/><path d="M8 9l3.5-5.5M16 9l-3.5-5.5M9 13v3.5M12 13v3.5M15 13v3.5"/>'};
+const LDK=[['pomme de terre','patate'],['pommes de terre','patate'],['patate','patate'],['tomate','tomate'],['carotte','carotte'],['salade','feuille'],['laitue','feuille'],['roquette','feuille'],['épinard','feuille'],['chou','brocoli'],['brocoli','brocoli'],['céleri','herbe'],['persil','herbe'],['basilic','herbe'],['coriandre','herbe'],['menthe','herbe'],['ciboulette','herbe'],['aneth','herbe'],['herbe','herbe'],['concombre','concombre'],['courgette','concombre'],['cornichon','concombre'],['champignon','champignon'],['poivron','poivron'],['piment','poivron'],['oignon','oignon'],['échalote','oignon'],['ail','oignon'],['poireau','oignon'],['avocat','avocat'],['citron','citron'],['pomme','pomme'],['poire','pomme'],['banane','banane'],['raisin','raisin'],['fraise','fraise'],['framboise','fraise'],['petits pois','pois'],['edamame','pois'],['haricot','pois'],['pois chiche','conserve'],['lentille','sac'],['maïs','mais'],['aubergine','aubergine'],['courge','courge'],['potiron','courge'],
+ ['pain','pain'],['baguette','pain'],['bagel','pain'],['pita','pain'],['tortilla','pain'],['pinsa','pain'],['pâte à','pain'],['pâte brisée','pain'],['pâtes','pates'],['spaghetti','pates'],['linguine','pates'],['nouille','pates'],['tortellini','pates'],['gnocchi','pates'],['malloreddus','pates'],['spätzli','pates'],['riz','riz'],['semoule','sac'],['couscous','sac'],['farine','sac'],['blé','sac'],['ebly','sac'],['sucre','sac'],['œuf','oeuf'],['oeuf','oeuf'],
+ ['yogourt','yaourt'],['yaourt','yaourt'],['fromage blanc','yaourt'],['crème','yaourt'],['lait','lait'],['beurre','beurre'],['fromage','fromage'],['gruyère','fromage'],['mozzarella','fromage'],['parmesan','fromage'],['feta','fromage'],['halloumi','fromage'],['ricotta','fromage'],['pecorino','fromage'],
+ ['thon','poisson'],['saumon','poisson'],['poisson','poisson'],['crevette','poisson'],['poulet','poulet'],['dinde','poulet'],['jambon','viande'],['viande','viande'],['bœuf','viande'],['porc','viande'],['steak','viande'],['haché','viande'],['émincé','viande'],['saucisse','viande'],['falafel','tofu'],['tofu','tofu'],['huile','huile'],['vinaigre','huile'],['sauce','bouteille'],['ketchup','bouteille'],['jus','bouteille'],['eau ','bouteille'],['sirop','bouteille'],['vin','verre'],['bière','verre'],['café','cafe'],['thé','cafe'],['chocolat','chocolat'],['bonbon','bonbon'],['miel','conserve'],['confiture','conserve'],['conserve','conserve'],['boîte','conserve'],['papier','papier'],['mouchoir','papier'],['savon','menage'],['lessive','menage'],['liquide','menage'],['éponge','menage'],
+ ['sel','epice'],['poivre','epice'],['épice','epice'],['curry','epice'],['paprika','epice'],['cumin','epice'],['muscade','epice'],['safran','epice'],['aromat','epice'],['moutarde','conserve']];
+const RAYL={'Fruits & légumes':'feuille','Boucherie & poisson':'viande','Frais & laitier':'lait','Boulangerie':'pain','Épicerie':'conserve','Épices & condiments':'epice','Divers':'panier'};
+const lineIco=n=>{const t=' '+n.toLowerCase()+' ',f=LDK.find(([k])=>t.includes(k));return`<svg class="ld" viewBox="0 0 24 24" aria-hidden="true">${LD[f?f[1]:RAYL[rayon(n)]]}</svg>`};
 const skip=new Set();
 /* shared shopping list: S.items = {id:{id,n,q (text) | qn+u (number, unit), src[], done, at, doneAt}} */
 let lview='list';try{lview=localStorage.getItem(LS+'-lv')||'list'}catch(e){}
@@ -724,14 +779,15 @@ function renderShop(){
   const nAdd=items.filter(it=>!onList.has(ikey(it.n))&&!skip.has(it.key)).length;
   $('#addm').textContent=nAdd?`Ajouter ${nAdd} article${nAdd>1?'s':''} à la liste`:'Tout est déjà sur la liste';$('#addm').disabled=!nAdd;
   /* the list itself */
-  document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===lview));
+  document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===lview));$('#v-courses').classList.toggle('incourse',lview==='tiles');
   $('#lcount').textContent=open.length?`· ${open.length} article${open.length>1?'s':''}`:'';
   const ord=a=>a.map(it=>({...it,r:rayon(it.n)})).sort((a,b)=>RAY_ORDER.indexOf(a.r)-RAY_ORDER.indexOf(b.r)||a.n.localeCompare(b.n,'fr'));
-  const tile=(it,done)=>`<button type="button" class="tile${done?' done':''}" data-${done?'undo':'buy'}="${esc(it.id)}" title="${esc(it.n)}${it.src&&it.src.length?' · '+esc(it.src.join(', ')):''}"><span class="ic">${itemIco(it.n)}</span><span class="n">${esc(it.n)}</span>${itemQ(it)?`<span class="q">${esc(itemQ(it))}</span>`:''}</button>`;
-  const line=(it,done)=>`<div class="li">${done?'':`<button type="button" class="tick" data-buy="${esc(it.id)}" aria-label="${esc(it.n)} acheté"></button>`}<button type="button" class="tb" data-${done?'undo':'buy'}="${esc(it.id)}"><span class="ic">${itemIco(it.n)}</span><span class="n">${esc(it.n)}${it.src&&it.src.length?`<small>${esc(it.src.join(', '))}</small>`:''}</span><span class="q">${esc(itemQ(it))}</span></button><button type="button" class="del" data-idel="${esc(it.id)}" aria-label="Supprimer ${esc(it.n)}">×</button></div>`;
+  const tile=(it,done)=>`<button type="button" class="tile${done?' done':''}" data-${done?'undo':'buy'}="${esc(it.id)}" title="${esc(it.n)}${it.src&&it.src.length?' · '+esc(it.src.join(', ')):''}">${lineIco(it.n)}<span class="n">${esc(it.n)}</span>${itemQ(it)?`<span class="q">${esc(itemQ(it))}</span>`:''}</button>`;
+  const line=(it,done)=>`<div class="li">${done?'':`<button type="button" class="tick" data-buy="${esc(it.id)}" aria-label="${esc(it.n)} acheté"></button>`}<button type="button" class="tb" data-${done?'undo':'buy'}="${esc(it.id)}">${lineIco(it.n)}<span class="n">${esc(it.n)}${it.src&&it.src.length?`<small>${esc(it.src.join(', '))}</small>`:''}</span><span class="q">${esc(itemQ(it))}</span></button><button type="button" class="del" data-idel="${esc(it.id)}" aria-label="Supprimer ${esc(it.n)}">×</button></div>`;
   const O=ord(open);let h='';
-  if(!O.length)h='<p class="empty-l">La liste est vide. Ajoute un article ci-dessus ou depuis les menus.</p>';
-  else{const g={};O.forEach(it=>(g[it.r]=g[it.r]||[]).push(it));h=RAY_ORDER.filter(r=>g[r]).map(r=>`<div class="ray"><h3>${r}</h3>${lview==='tiles'?`<div class="tiles">${g[r].map(it=>tile(it,false)).join('')}</div>`:g[r].map(it=>line(it,false)).join('')}</div>`).join('')}
+  if(!O.length)h=`<p class="empty-l">${lview==='tiles'?'Tout est acheté.':'La liste est vide. Ajoute un article ci-dessus ou depuis les menus.'}</p>`;
+  else if(lview==='tiles')h=`<div class="tiles">${O.map(it=>tile(it,false)).join('')}</div>`;
+  else{const g={};O.forEach(it=>(g[it.r]=g[it.r]||[]).push(it));h=RAY_ORDER.filter(r=>g[r]).map(r=>`<div class="ray"><h3>${r}</h3>${g[r].map(it=>line(it,false)).join('')}</div>`).join('')}
   $('#tobuy').innerHTML=h;
   const B=Object.values(S.items).filter(it=>it.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,30);
   $('#boughtw').hidden=!B.length;
