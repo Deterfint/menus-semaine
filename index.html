@@ -200,7 +200,8 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .tile:active{transform:scale(.93)}.tile .ld{width:32px;height:32px}.tile .n{font-weight:600;font-size:13px;line-height:1.15;overflow-wrap:anywhere}.tile .q{font-size:11.5px;opacity:.85}
 .tile.done{background:color-mix(in srgb,#4f7f88 14%,var(--bg));color:var(--mute)}.tile.done .ld{opacity:.7}
 .ld{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}.li .ld{width:24px;height:24px;color:#4f7f88}
-#v-courses.incourse .frommenu,#v-courses.incourse .addf,#v-courses.incourse .bnote{display:none}#v-courses.incourse .shop{grid-template-columns:minmax(0,1fr);padding-top:14px}#v-courses.incourse #boughtw{margin-top:18px}#v-courses.incourse #boughtw h3{font-size:16px;color:var(--mute)}
+#v-courses.incourse.adding .addf{display:flex}.tile.plus{background:none;color:#4f7f88;border:2px dashed color-mix(in srgb,#4f7f88 55%,var(--bg))}.tile.plus[aria-expanded=true]{background:color-mix(in srgb,#4f7f88 12%,var(--bg))}
+#v-courses.incourse .frommenu,#v-courses.incourse:not(.adding) .addf,#v-courses.incourse .bnote{display:none}#v-courses.incourse .shop{grid-template-columns:minmax(0,1fr);padding-top:14px}#v-courses.incourse #boughtw{margin-top:18px}#v-courses.incourse #boughtw h3{font-size:16px;color:var(--mute)}
 #boughtw{margin-top:26px}#bought .li{opacity:.6}#bought .li .n{text-decoration:line-through}
 .empty-l{color:var(--mute);padding:14px 0}
 .big{font-size:18px;min-height:52px;width:100%}
@@ -417,7 +418,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1797782387';
+const APP_V='1797782582';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -784,9 +785,9 @@ function renderShop(){
   const ord=a=>a.map(it=>({...it,r:rayon(it.n)})).sort((a,b)=>RAY_ORDER.indexOf(a.r)-RAY_ORDER.indexOf(b.r)||a.n.localeCompare(b.n,'fr'));
   const tile=(it,done)=>`<button type="button" class="tile${done?' done':''}" data-${done?'undo':'buy'}="${esc(it.id)}" title="${esc(it.n)}${it.src&&it.src.length?' · '+esc(it.src.join(', ')):''}">${lineIco(it.n)}<span class="n">${esc(it.n)}</span>${itemQ(it)?`<span class="q">${esc(itemQ(it))}</span>`:''}</button>`;
   const line=(it,done)=>`<div class="li">${done?'':`<button type="button" class="tick" data-buy="${esc(it.id)}" aria-label="${esc(it.n)} acheté"></button>`}<button type="button" class="tb" data-${done?'undo':'buy'}="${esc(it.id)}">${lineIco(it.n)}<span class="n">${esc(it.n)}${it.src&&it.src.length?`<small>${esc(it.src.join(', '))}</small>`:''}</span><span class="q">${esc(itemQ(it))}</span></button><button type="button" class="del" data-idel="${esc(it.id)}" aria-label="Supprimer ${esc(it.n)}">×</button></div>`;
-  const O=ord(open);let h='';
-  if(!O.length)h=`<p class="empty-l">${lview==='tiles'?'Tout est acheté.':'La liste est vide. Ajoute un article ci-dessus ou depuis les menus.'}</p>`;
-  else if(lview==='tiles')h=`<div class="tiles">${O.map(it=>tile(it,false)).join('')}</div>`;
+  const O=ord(open);let h='';const plus=`<button type="button" class="tile plus" data-plus aria-label="Ajouter un article" aria-expanded="${$('#v-courses').classList.contains('adding')}"><svg class="ld" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="n">Ajouter</span></button>`;
+  if(lview==='tiles')h=`${O.length?'':'<p class="empty-l">Tout est acheté.</p>'}<div class="tiles">${plus}${O.map(it=>tile(it,false)).join('')}</div>`;
+  else if(!O.length)h=`<p class="empty-l">${lview==='tiles'?'Tout est acheté.':'La liste est vide. Ajoute un article ci-dessus ou depuis les menus.'}</p>`;
   else{const g={};O.forEach(it=>(g[it.r]=g[it.r]||[]).push(it));h=RAY_ORDER.filter(r=>g[r]).map(r=>`<div class="ray"><h3>${r}</h3>${g[r].map(it=>line(it,false)).join('')}</div>`).join('')}
   $('#tobuy').innerHTML=h;
   const B=Object.values(S.items).filter(it=>it.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,30);
@@ -938,7 +939,8 @@ $('#addm').addEventListener('click',()=>{const open=new Set(openItems().map(it=>
   $('#cmsg').textContent=n?`${n} article${n>1?'s':''} ajouté${n>1?'s':''} à la liste.`:'';render();setTimeout(()=>{$('#cmsg').textContent=''},4000)});
 $('#addf').addEventListener('submit',e=>{e.preventDefault();const n=$('#addn').value.trim();if(!n)return;addItem(n,{q:$('#addq').value.trim()});$('#addn').value='';$('#addq').value='';render();$('#addn').focus()});
 document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>{lview=b.dataset.lv;try{localStorage.setItem(LS+'-lv',lview)}catch(e){}renderShop()}));
-$('#v-courses').addEventListener('click',e=>{const b=e.target.closest('[data-buy],[data-undo],[data-idel]');if(!b)return;
+$('#v-courses').addEventListener('click',e=>{if(e.target.closest('[data-plus]')){const v=$('#v-courses'),on=v.classList.toggle('adding');renderShop();if(on){$('#addf').scrollIntoView({block:'center'});$('#addn').focus()}return}
+  const b=e.target.closest('[data-buy],[data-undo],[data-idel]');if(!b)return;
   if(b.dataset.idel)delItem(b.dataset.idel);else if(b.dataset.buy)setDone(b.dataset.buy,true);else setDone(b.dataset.undo,false)});
 $('#clrb').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer : vider';setTimeout(()=>{delete b.dataset.sure;b.textContent='Vider'},4000);return}
   delete b.dataset.sure;b.textContent='Vider';for(const it of Object.values(S.items))if(it.done){delete S.items[it.id];remove('items/'+it.id)}render()});
