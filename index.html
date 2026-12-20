@@ -404,6 +404,11 @@ function setSlot(sk,val){const w=cloneWk(cur);if(val)w.slots[sk]=val;else delete
 if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas encore configuré).');
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
+/* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
+const APP_V='1797780973';
+async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
+  if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
+checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 if(online()){pull();setInterval(pull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 const inviteLink=()=>location.origin+location.pathname+'#k='+fam;
 function openFamily(){
