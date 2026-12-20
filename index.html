@@ -183,13 +183,27 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .it small{display:block;color:var(--mute);font-size:13px}
 .it .q{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .it.have .n,.it.have .q{text-decoration:line-through;color:var(--mute)}
-.bring{background:var(--paper);border-radius:14px;padding:20px;position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:12px}
-.bring h2{margin:0}
-.bring ol{margin:0;padding-left:20px}
-.bring a{color:inherit;font-weight:600}
+.frommenu{background:var(--paper);border-radius:14px;padding:20px;position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 24px);overflow:auto}
+.frommenu h2{margin:0}.frommenu .sub{margin:0}.frommenu .ray h3{font-size:17px;margin:12px 0 2px}.frommenu .it{min-height:42px;padding:5px 0}
+.it.on{opacity:.55}.it.on small b{color:var(--veg)}
+.lsth{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.lsth h2{margin:0}.lsth h3{font-size:20px;margin:0}
+#lcount{color:var(--mute);font-weight:400;font-size:.7em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;padding:3px;gap:2px}.seg button{border:0;background:none;border-radius:18px;min-height:36px;padding:0 14px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.addf{display:flex;gap:8px;margin:14px 0 6px}.addf input{flex:1;min-width:0}.addf #addq{flex:0 0 5.5em}
+.li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:50px}
+.li .tick{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;padding:0}
+.li .tb{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;font:inherit;color:inherit;padding:8px 0;cursor:pointer;min-width:0}
+.li .ic{font-size:20px;width:1.4em;text-align:center;flex:none}.li .n{flex:1;min-width:0}.li small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .q{white-space:nowrap;font-weight:600}.li .del{border:0;background:none;color:var(--mute);font-size:20px;min-width:40px;min-height:40px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.tile{aspect-ratio:1;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;font:inherit;cursor:pointer;background:color-mix(in srgb,var(--meat) 78%,var(--bg));color:#fff;transition:transform .12s}
+.tile:active{transform:scale(.94)}.tile .ic{font-size:34px;line-height:1}.tile .n{font-weight:700;font-size:14px;line-height:1.15;overflow-wrap:anywhere}.tile .q{font-size:12px;opacity:.9}
+.tile.done{background:color-mix(in srgb,var(--veg) 40%,var(--bg));color:var(--ink)}
+#boughtw{margin-top:26px}#bought .li{opacity:.6}#bought .li .n{text-decoration:line-through}
+.empty-l{color:var(--mute);padding:14px 0}
 .big{font-size:18px;min-height:52px;width:100%}
 .ok-msg{font-weight:600;color:var(--veg);min-height:1.5em;margin:0}
-@media(max-width:760px){.shop{grid-template-columns:minmax(0,1fr)}.bring{position:static;order:-1}}
+@media(max-width:760px){.shop{grid-template-columns:minmax(0,1fr)}.frommenu{position:static;max-height:none}}
 dialog{border:0;border-radius:16px;padding:0;width:min(660px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(25,10,20,.55)}
 .dlg{padding:20px 22px 24px}
@@ -278,28 +292,23 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
     <div class="cards" id="cards"></div>
   </section>
   <section id="v-courses">
-    <div class="sdays" style="margin:24px 0 0"><p class="lbl">Jours à acheter</p><div id="sdays"></div><p class="note" style="margin:4px 0 0">Touche les jours à inclure, sur cette semaine et les deux suivantes. Un point signale un jour avec un repas planifié.</p></div>
     <div class="shop">
-      <div>
-        <h2 id="shead">Courses</h2>
-        <p class="sub" id="ssub"></p>
-        <p class="note">Coche ce que tu as déjà à la maison : ce ne sera pas copié dans Bring.</p>
-        <div id="sl"></div>
-        <h3 class="serif" style="font-size:20px;margin:24px 0 6px">Autres articles</h3>
-        <textarea id="ex" rows="4" placeholder="Un article par ligne : lait, pommes, papier ménage…" aria-label="Autres articles"></textarea>
+      <div class="lst">
+        <div class="lsth"><h2>Liste de courses <span id="lcount"></span></h2>
+          <div class="seg" role="group" aria-label="Affichage"><button type="button" data-lv="list">Liste</button><button type="button" data-lv="tiles">Tuiles</button></div></div>
+        <form id="addf" class="addf" autocomplete="off"><input id="addn" list="ingl" placeholder="Ajouter un article : lait, pommes…" aria-label="Article à ajouter" required><input id="addq" placeholder="Qté" aria-label="Quantité (facultatif)"><button class="btn p">Ajouter</button></form>
+        <datalist id="ingl"></datalist>
+        <div id="tobuy"></div>
+        <div id="boughtw"><div class="lsth"><h3 class="serif">Récemment achetés</h3><button type="button" class="dall" id="clrb">Vider</button></div>
+          <p class="note" style="margin:0 0 8px">Touche un article pour le remettre sur la liste.</p><div id="bought"></div></div>
       </div>
-      <aside class="bring">
-        <h2>Vers Bring</h2>
-        <ol>
-          <li>Copie la liste ci-dessous.</li>
-          <li>Ouvre ta liste dans Bring et touche le champ de recherche.</li>
-          <li>Colle : Bring propose d'ajouter chaque ligne comme article.</li>
-        </ol>
-        <label class="f" for="wq"><input type="checkbox" id="wq" style="width:20px;height:20px;min-height:0"> Ajouter les quantités</label>
-        <button class="btn p big" id="copy">Copier la liste</button>
+      <aside class="frommenu">
+        <h2 id="shead">Depuis les menus</h2>
+        <div class="sdays"><p class="lbl">Jours à acheter</p><div id="sdays"></div></div>
+        <p class="sub" id="ssub"></p>
+        <div id="sl"></div>
+        <button class="btn p big" id="addm">Ajouter à la liste</button>
         <p class="ok-msg" id="cmsg" aria-live="polite"></p>
-        <textarea id="bt" rows="9" readonly aria-label="Texte copié pour Bring"></textarea>
-        <a href="https://web.getbring.com/app/lists" target="_blank" rel="noopener">Ouvrir Bring sur le web</a>
       </aside>
     </div>
   </section>
@@ -347,7 +356,7 @@ let cur=thisWeek();
 
 /* state & storage: local cache + optional Supabase sync (family key) */
 const DEF={people:4,meals:['soir'],veg:4};
-const S={dishes:{},weeks:{},settings:{...DEF}};
+const S={dishes:{},weeks:{},settings:{...DEF},items:{}};
 const LS='menus-semaine-v1';
 const CFG=window.MENUS_CONFIG||{};
 const SYNC=!!(CFG.url&&CFG.key);
@@ -357,16 +366,16 @@ const urlFor=(h)=>location.pathname+(fam?'?k='+fam:'')+(h||'#semaine');
 let joined=false;{const m=location.hash.match(/^#k=([A-Za-z0-9_-]{16,})/)||location.search.match(/[?&]k=([A-Za-z0-9_-]{16,})/);if(m){joined=m[1]!==fam;fam=m[1];try{localStorage.setItem(LS+'-fam',fam)}catch(e){}}
   history.replaceState(null,'',urlFor(/^#k=/.test(location.hash)?'#semaine':location.hash))}
 const online=()=>SYNC&&!!fam;
-let loadedD=!online(),seq=0,pending=0;const dirty=new Set();
+let loadedD=!online(),seq=0,pending=0,cleaned=false;const dirty=new Set();
 const status=t=>{$('#st').textContent=t};
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S.dishes=o.dishes||{};S.weeks=o.weeks||{};S.settings={...DEF,...(o.settings||{})}}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S.dishes=o.dishes||{};S.weeks=o.weeks||{};S.settings={...DEF,...(o.settings||{})};S.items=o.items||{}}}catch(e){}
 /* joining a family: keep a copy and send this device's own recipes to the family instead of losing them */
 let joinLocal=null;
 if(joined&&Object.keys(S.dishes).length){try{localStorage.setItem(LS+'-avant-famille',JSON.stringify(S))}catch(e){}joinLocal=structuredClone(S.dishes)}
 const H=()=>{const h={apikey:CFG.key,'x-famille':fam,'Content-Type':'application/json'};if(!CFG.key.startsWith('sb_'))h.Authorization='Bearer '+CFG.key;return h};
 const api=(q,o={})=>fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/menus'+q,{...o,headers:{...H(),...(o.headers||{})}}).then(r=>{if(!r.ok)throw new Error('erreur '+r.status);return r.text()}).then(t=>t?JSON.parse(t):null);
-const docOf=path=>{const[c,id]=path.split('/');return c==='dishes'?S.dishes[id]:c==='weeks'?S.weeks[id]:S.settings};
+const docOf=path=>{const[c,id]=path.split('/');return c==='dishes'?S.dishes[id]:c==='weeks'?S.weeks[id]:c==='items'?S.items[id]:S.settings};
 function send(path){
   const d=docOf(path);pending++;
   const req=d?api('',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({fam,path,data:d,updated_at:new Date().toISOString()})})
@@ -383,13 +392,14 @@ async function pull(){
     for(const p of[...dirty])await send(p);
     const rows=await api('?select=path,data&fam=eq.'+encodeURIComponent(fam));
     if(my!==seq||pending)return;
-    const o={dishes:{},weeks:{},settings:{...DEF}};
-    for(const r of rows){const[c,id]=r.path.split('/');if(c==='dishes')o.dishes[id]=r.data;else if(c==='weeks')o.weeks[id]=r.data;else if(r.path==='settings/main')o.settings={...DEF,...r.data}}
+    const o={dishes:{},weeks:{},settings:{...DEF},items:{}};
+    for(const r of rows){const[c,id]=r.path.split('/');if(c==='dishes')o.dishes[id]=r.data;else if(c==='weeks')o.weeks[id]=r.data;else if(c==='items')o.items[id]=r.data;else if(r.path==='settings/main')o.settings={...DEF,...r.data}}
     /* just joined: add only this device's recipes the family does not have yet; the family's versions win */
     const jl=joinLocal,add=jl?Object.keys(jl).filter(id=>!o.dishes[id]):[];joinLocal=null;
     for(const id of add)o.dishes[id]=jl[id];
-    if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;saveLocal()}
+    if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;S.items=o.items;saveLocal()}
     for(const id of add)send('dishes/'+id);
+    if(!cleaned){cleaned=true;const old=Date.now()-30*864e5;for(const it of Object.values(S.items))if(it.done&&(it.doneAt||0)<old){delete S.items[it.id];send('items/'+it.id)}}
     loadedD=true;addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();addPack8();render();
     status('Menus partagés avec la famille · à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){if(!loadedD){loadedD=true;render()}status('Hors ligne : dernière version enregistrée sur cet appareil.')}
@@ -405,11 +415,11 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1797780973';
+const APP_V='1797781498';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
-if(online()){pull();setInterval(pull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
+if(online()){pull();setInterval(pull,30000);setInterval(()=>{if(view==='courses'&&!document.hidden)pull()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}
 const inviteLink=()=>location.origin+location.pathname+'#k='+fam;
 function openFamily(){
   pk.slot=null;
@@ -480,11 +490,14 @@ function foodGroups(d){const w={};for(const g of d.ing||[]){const k=fgOf(g.n);if
 /* icons shown inside the bar segments */
 const FGI={prot:'🍳',lait:'🧀',fec:'🍞',gras:'🫒',fl:'🥦',sucre:'🍬'};
 /* item → [icon, colour of the icon]: starches, vegetables, then items of the other groups */
-const ICO=[['pomme','🥔','#c9a063'],['pâte à pizza','🍕','#e8784a'],['pizza','🍕','#e8784a'],['pâte à tarte','🥧','#d9a55a'],['tarte','🥧','#d9a55a'],['pâtes','🍝','#f0c65a'],['spaghetti','🍝','#f0c65a'],['nouille','🍜','#e8c27a'],['riz','🍚','#ddd6c6'],['pain','🍞','#c98b4a'],['semoule','🌾','#e0c27a'],['céréale','🌾','#d8b56a'],['blé','🌾','#d8b56a'],['gnocchi','🥟','#e6cfa0'],['tortilla','🌯','#e3c07a'],['wrap','🌯','#e3c07a'],['crêpe','🥞','#e8b860'],['galette','🥞','#e8b860'],['polenta','🌽','#f2c53d'],
+const ICO=[['pomme de terre','🥔','#c9a063'],['pommes de terre','🥔','#c9a063'],['patate','🥔','#c9a063'],['pâte à pizza','🍕','#e8784a'],['pizza','🍕','#e8784a'],['pâte à tarte','🥧','#d9a55a'],['tarte','🥧','#d9a55a'],['pâtes','🍝','#f0c65a'],['spaghetti','🍝','#f0c65a'],['nouille','🍜','#e8c27a'],['riz','🍚','#ddd6c6'],['pain','🍞','#c98b4a'],['semoule','🌾','#e0c27a'],['céréale','🌾','#d8b56a'],['blé','🌾','#d8b56a'],['gnocchi','🥟','#e6cfa0'],['tortilla','🌯','#e3c07a'],['wrap','🌯','#e3c07a'],['crêpe','🥞','#e8b860'],['galette','🥞','#e8b860'],['polenta','🌽','#f2c53d'],
   ['tomate','🍅','#e5534b'],['salade','🥬','#7cbf5a'],['épinard','🥬','#3f8f3a'],['chou-fleur','🥦','#e6dfc6'],['chou','🥬','#9ac46a'],['céleri','🥬','#a8c97a'],['concombre','🥒','#4f9a4a'],['courgette','🥒','#6aa846'],['carotte','🥕','#f08a2c'],['champignon','🍄','#c9926a'],['poivron','🫑','#e45a3a'],['petits pois','🫛','#7dbb45'],['mange-tout','🫛','#7dbb45'],['haricots verts','🫛','#5fa040'],['avocat','🥑','#8ab04a'],['brocoli','🥦','#3f8f3a'],['maïs','🌽','#f2c53d'],['aubergine','🍆','#8a5a9c'],['oignon','🧅','#c99a6a'],['poireau','🧅','#9cc46a'],['ail','🧄','#e3dbc6'],['courge','🎃','#f08a2c'],['potiron','🎃','#f08a2c'],['fenouil','🌿','#b7d38a'],['asperge','🌿','#8fb35a'],['roquette','🌿','#5f9e3f'],
   ['tofu','🥢','#e3d6b4'],['œufs','🥚','#f2c94c'],['viande végétale','🌱','#8fbf6a'],['poulet','🍗','#d99a5a'],['volaille','🍗','#d99a5a'],['bœuf','🥩','#c0504d'],['viande hachée','🥩','#c0504d'],['jambon','🍖','#e89a9a'],['porc','🥓','#e08a7a'],['lardons','🥓','#e08a7a'],['saucisse','🌭','#c97a5a'],['saumon','🐟','#f08a6a'],['thon','🐟','#6a8fb0'],['crevettes','🍤','#f0906a'],['poisson','🐟','#7aa7c7'],
   ['fromage blanc','🥣','#dce6f0'],['yogourt','🥣','#dce6f0'],['lait','🥛','#d6e4f2'],['mozzarella','🧀','#e9ece4'],['parmesan','🧀','#f0d58a'],['gruyère','🧀','#f2cf6a'],['feta','🧀','#ebe6d6'],['halloumi','🧀','#e9d9a8'],['ricotta','🧀','#efece2'],['fromage','🧀','#f2cf6a'],
   ["huile d'olive",'🫒','#a9b83a'],['huile','🫗','#e9c94a'],['beurre','🧈','#f4dc7a'],['crème','🥛','#efe6cf'],['pesto','🌿','#5f9e3f'],['olives','🫒','#6f7f3a'],['sésame','⚪','#e6d6b0'],['cacahuètes','🥜','#c99a5a'],['coco','🥥','#a0785a'],['noix','🌰','#a5743f'],['amandes','🌰','#c8915a'],
+  ['persil','🌿','#5f9e3f'],['basilic','🌿','#5f9e3f'],['coriandre','🌿','#5f9e3f'],['menthe','🌿','#5f9e3f'],['ciboulette','🌿','#5f9e3f'],['aneth','🌿','#5f9e3f'],
+  ['citron','🍋','#f2d94c'],['pomme','🍎','#e5534b'],['banane','🍌','#f2d94c'],['orange','🍊','#f08a2c'],['mandarine','🍊','#f08a2c'],['poire','🍐','#b8c84a'],['fraise','🍓','#e0525a'],['framboise','🍓','#e0525a'],['raisin','🍇','#8a5a9c'],['kiwi','🥝','#8ab04a'],['ananas','🍍','#f2c53d'],['mangue','🥭','#f0a83a'],['pêche','🍑','#f3a07a'],['cerise','🍒','#c9353a'],['melon','🍈','#b8d88a'],
+  ['vinaigre','🧴','#d9c27a'],['café','☕','#7a4a2c'],['thé','🍵','#8ab04a'],['jus','🧃','#f0a83a'],['bière','🍺','#e8a93a'],['vin','🍷','#9c2a3a'],['papier','🧻','#e9e4d8'],['mouchoir','🧻','#e9e4d8'],['savon','🧼','#9cc6e0'],['lessive','🧺','#9cc6e0'],['dentifrice','🪥','#9cc6e0'],['glace','🍨','#f2c0d0'],['biscuit','🍪','#c98b4a'],
   ['miel','🍯','#e8a93a'],['chocolat','🍫','#7a4a2c'],['confiture','🍓','#e0525a'],['sucre','🍬','#f2a0c0'],['sirop','🍯','#d9902a']];
 /* items of the other groups, found in the ingredient names: [keyword, item] */
 const GITEMS={prot:[['tofu','Tofu'],['œuf','Œufs'],['oeuf','Œufs'],['végétal','Viande végétale'],['steak','Viande végétale'],['poulet','Poulet'],['dinde','Volaille'],['bœuf','Bœuf'],['boeuf','Bœuf'],['haché','Viande hachée'],['jambon','Jambon'],['lardon','Lardons'],['porc','Porc'],['saucisse','Saucisse'],['saumon','Saumon'],['thon','Thon'],['crevette','Crevettes'],['cabillaud','Poisson'],['truite','Poisson'],['poisson','Poisson']],
@@ -681,24 +694,50 @@ function shopItems(){
   }
   return Object.values(map).map(it=>({...it,r:rayon(it.n),qt:fmtQ(it.fam,it.q)})).sort((a,b)=>RAY_ORDER.indexOf(a.r)-RAY_ORDER.indexOf(b.r)||a.n.localeCompare(b.n,'fr'));
 }
-let withQ=false;try{withQ=localStorage.getItem(LS+'-q')==='1'}catch(e){}
+const skip=new Set();
+/* shared shopping list: S.items = {id:{id,n,q (text) | qn+u (number, unit), src[], done, at, doneAt}} */
+let lview='list';try{lview=localStorage.getItem(LS+'-lv')||'list'}catch(e){}
+const ikey=n=>norm(n).split(/\s+/).map(w=>w.replace(/[sx]$/,'')).join(' ');
+const RAYI={'Fruits & légumes':'🥬','Boucherie & poisson':'🐟','Frais & laitier':'🧀','Boulangerie':'🥖','Épicerie':'🥫','Épices & condiments':'🧂','Divers':'🛒'};
+const itemIco=n=>{const f=icoOf(n);return f?f[1]:RAYI[rayon(n)]};
+const itemQ=it=>it.qn!=null&&it.qn>0?fmtQ(it.u||'',it.qn):(it.q||'');
+const openItems=()=>Object.values(S.items).filter(it=>!it.done);
+function putItem(it){S.items[it.id]=it;write('items/'+it.id)}
+function addItem(n,o={}){n=cap(String(n).trim());if(!n)return;const k=ikey(n),ex=Object.values(S.items).find(it=>ikey(it.n)===k);
+  const src=[...new Set([...(ex&&!ex.done?ex.src||[]:[]),...(o.src||[])])];
+  if(ex&&!ex.done){const it={...ex,src};if(o.qn!=null&&ex.qn!=null&&(ex.u||'')===(o.u||''))it.qn=ex.qn+o.qn;else if(o.q||o.qn!=null){const a=itemQ(ex),b=o.q||fmtQ(o.u||'',o.qn);it.q=a?a+' + '+b:b;delete it.qn}putItem(it);return}
+  const id=ex?ex.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  putItem({id,n,q:o.q||'',qn:o.qn??null,u:o.u||'',src,done:false,at:Date.now()})}
+function setDone(id,done){const it=S.items[id];if(!it)return;putItem({...it,done,doneAt:done?Date.now():null,at:done?it.at:Date.now()});render()}
+function delItem(id){delete S.items[id];remove('items/'+id);render()}
 function renderShop(){
-  const w=wk(cur),items=shopItems(),have=new Set(w.have||[]),sel=shopSel();
+  const items=shopItems(),sel=shopSel(),open=openItems(),onList=new Set(open.map(it=>ikey(it.n)));
   const ds=Object.entries(sel).flatMap(([k,a])=>a.map(i=>addDays(fromKey(k),i))).sort((a,b)=>a-b);
-  $('#shead').textContent=ds.length?(ds.length===1?`Courses du ${fmt(ds[0])}`:`Courses du ${fmt(ds[0])} au ${fmt(ds[ds.length-1])}`):'Courses';
+  $('#shead').textContent=ds.length?(ds.length===1?`Menus du ${fmt(ds[0])}`:`Menus du ${fmt(ds[0])} au ${fmt(ds[ds.length-1])}`):'Depuis les menus';
   const nm=shopMeals().filter(x=>x.d).length;
   $('#sdays').innerHTML=shopWeeks().map(k=>{const mon=fromKey(k),a=new Set(sel[k]||[]),all=a.size===7;
     return`<div class="sw-row"><b>${fmt(mon)} – ${fmt(addDays(mon,6))}</b><div class="dchips">${DAYS.map((dn,i)=>{const n=weekMeals(k).filter(x=>x.i===i&&x.d).length;return`<button type="button" class="dchip${a.has(i)?' on':''}" data-sk="${k}" data-sd="${i}" aria-pressed="${a.has(i)}" title="${dn} ${fmt(addDays(mon,i))}${n?'':' : pas de repas avec recette'}">${dn.slice(0,2)}<i class="${n?'':'no'}"></i></button>`}).join('')}<button type="button" class="dall" data-sk="${k}" data-sall="${all?0:1}">${all?'Aucun':'Tous'}</button></div></div>`}).join('');
-  $('#ssub').textContent=`D'après ${nm} repas avec recette, selon le nombre de personnes de chaque repas, restes à emporter compris.`;
+  $('#ssub').textContent=`Ingrédients de ${nm} repas avec recette. Décoche ce que tu as déjà à la maison.`;
+  /* ingredients from the menus: unchecked = already at home (per device), greyed = already on the list */
   const groups={};items.forEach(it=>(groups[it.r]=groups[it.r]||[]).push(it));
-  $('#sl').innerHTML=items.length?RAY_ORDER.filter(r=>groups[r]).map(r=>`<div class="ray"><h3>${r}</h3>${groups[r].map(it=>`<label class="it${have.has(it.key)?' have':''}"><input type="checkbox" data-have="${esc(it.key)}"${have.has(it.key)?' checked':''}><span class="n">${esc(cap(it.n))}<small>${esc([...it.from].join(', '))}</small></span><span class="q">${esc(it.qt)}</span></label>`).join('')}</div>`).join(''):'<p class="note">Planifie des repas avec recette dans l\'onglet Semaine : leurs ingrédients apparaîtront ici.</p>';
-  if(document.activeElement!==$('#ex'))$('#ex').value=w.extra||'';
-  $('#wq').checked=withQ;
-  const lines=items.filter(it=>!have.has(it.key)).map(it=>cap(it.n)+(withQ&&it.qt?' '+it.qt:''));
-  (w.extra||'').split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>lines.push(cap(s)));
-  $('#bt').value=lines.join('\n');
-  $('#copy').textContent=`Copier ${lines.length} article${lines.length>1?'s':''}`;
-  $('#copy').disabled=!lines.length;
+  $('#sl').innerHTML=items.length?RAY_ORDER.filter(r=>groups[r]).map(r=>`<div class="ray"><h3>${r}</h3>${groups[r].map(it=>{const on=onList.has(ikey(it.n));return`<label class="it${on?' on':''}"><input type="checkbox" data-mk="${esc(it.key)}"${on?' disabled':skip.has(it.key)?'':' checked'}><span class="n">${esc(cap(it.n))}<small>${on?'<b>Déjà sur la liste</b> · ':''}${esc([...it.from].join(', '))}</small></span><span class="q">${esc(it.qt)}</span></label>`}).join('')}</div>`).join(''):'<p class="note">Planifie des repas avec recette dans l\'onglet Semaine : leurs ingrédients apparaîtront ici.</p>';
+  const nAdd=items.filter(it=>!onList.has(ikey(it.n))&&!skip.has(it.key)).length;
+  $('#addm').textContent=nAdd?`Ajouter ${nAdd} article${nAdd>1?'s':''} à la liste`:'Tout est déjà sur la liste';$('#addm').disabled=!nAdd;
+  /* the list itself */
+  document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===lview));
+  $('#lcount').textContent=open.length?`· ${open.length} article${open.length>1?'s':''}`:'';
+  const ord=a=>a.map(it=>({...it,r:rayon(it.n)})).sort((a,b)=>RAY_ORDER.indexOf(a.r)-RAY_ORDER.indexOf(b.r)||a.n.localeCompare(b.n,'fr'));
+  const tile=(it,done)=>`<button type="button" class="tile${done?' done':''}" data-${done?'undo':'buy'}="${esc(it.id)}" title="${esc(it.n)}${it.src&&it.src.length?' · '+esc(it.src.join(', ')):''}"><span class="ic">${itemIco(it.n)}</span><span class="n">${esc(it.n)}</span>${itemQ(it)?`<span class="q">${esc(itemQ(it))}</span>`:''}</button>`;
+  const line=(it,done)=>`<div class="li">${done?'':`<button type="button" class="tick" data-buy="${esc(it.id)}" aria-label="${esc(it.n)} acheté"></button>`}<button type="button" class="tb" data-${done?'undo':'buy'}="${esc(it.id)}"><span class="ic">${itemIco(it.n)}</span><span class="n">${esc(it.n)}${it.src&&it.src.length?`<small>${esc(it.src.join(', '))}</small>`:''}</span><span class="q">${esc(itemQ(it))}</span></button><button type="button" class="del" data-idel="${esc(it.id)}" aria-label="Supprimer ${esc(it.n)}">×</button></div>`;
+  const O=ord(open);let h='';
+  if(!O.length)h='<p class="empty-l">La liste est vide. Ajoute un article ci-dessus ou depuis les menus.</p>';
+  else{const g={};O.forEach(it=>(g[it.r]=g[it.r]||[]).push(it));h=RAY_ORDER.filter(r=>g[r]).map(r=>`<div class="ray"><h3>${r}</h3>${lview==='tiles'?`<div class="tiles">${g[r].map(it=>tile(it,false)).join('')}</div>`:g[r].map(it=>line(it,false)).join('')}</div>`).join('')}
+  $('#tobuy').innerHTML=h;
+  const B=Object.values(S.items).filter(it=>it.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,30);
+  $('#boughtw').hidden=!B.length;
+  $('#bought').innerHTML=lview==='tiles'?`<div class="tiles">${B.map(it=>tile(it,true)).join('')}</div>`:B.map(it=>line(it,true)).join('');
+  if(document.activeElement!==$('#addn')){const names=new Set();Object.values(S.dishes).forEach(d=>(d.ing||[]).forEach(g=>names.add(cap(g.n))));Object.values(S.items).forEach(it=>names.add(it.n));
+    $('#ingl').innerHTML=[...names].sort((a,b)=>a.localeCompare(b,'fr')).map(n=>`<option value="${esc(n)}">`).join('')}
 }
 
 /* dialogs */
@@ -837,14 +876,16 @@ $('#newr').addEventListener('click',()=>ready()&&openEditor(null));
 $('#sdays').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk,a=new Set(shopSel()[k]||[]);
   if(b.dataset.sall!=null){setShopDays(k,b.dataset.sall==='1'?[0,1,2,3,4,5,6]:[]);return}
   const i=+b.dataset.sd;a.has(i)?a.delete(i):a.add(i);setShopDays(k,[...a])});
-$('#sl').addEventListener('change',e=>{const k=e.target.dataset.have;if(k==null)return;const w=cloneWk(cur),h=new Set(w.have);e.target.checked?h.add(k):h.delete(k);w.have=[...h];putWeek(cur,w)});
-$('#ex').addEventListener('change',e=>{const w=cloneWk(cur);w.extra=e.target.value;putWeek(cur,w)});
-$('#wq').addEventListener('change',e=>{withQ=e.target.checked;try{localStorage.setItem(LS+'-q',withQ?'1':'0')}catch(x){}renderShop()});
-$('#copy').addEventListener('click',async()=>{
-  const t=$('#bt').value;
-  try{await navigator.clipboard.writeText(t);$('#cmsg').textContent='Copié. Colle maintenant dans Bring.'}
-  catch(e){const a=$('#bt');a.focus();a.select();$('#cmsg').textContent='Copie automatique refusée : le texte est sélectionné, copie-le à la main.'}
-});
+$('#sl').addEventListener('change',e=>{const k=e.target.dataset.mk;if(k==null)return;e.target.checked?skip.delete(k):skip.add(k);renderShop()});
+$('#addm').addEventListener('click',()=>{const open=new Set(openItems().map(it=>ikey(it.n)));let n=0;
+  for(const it of shopItems()){if(open.has(ikey(it.n))||skip.has(it.key))continue;addItem(it.n,{qn:it.q>0?it.q:null,u:it.fam,src:[...it.from]});n++}
+  $('#cmsg').textContent=n?`${n} article${n>1?'s':''} ajouté${n>1?'s':''} à la liste.`:'';render();setTimeout(()=>{$('#cmsg').textContent=''},4000)});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const n=$('#addn').value.trim();if(!n)return;addItem(n,{q:$('#addq').value.trim()});$('#addn').value='';$('#addq').value='';render();$('#addn').focus()});
+document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>{lview=b.dataset.lv;try{localStorage.setItem(LS+'-lv',lview)}catch(e){}renderShop()}));
+$('#v-courses').addEventListener('click',e=>{const b=e.target.closest('[data-buy],[data-undo],[data-idel]');if(!b)return;
+  if(b.dataset.idel)delItem(b.dataset.idel);else if(b.dataset.buy)setDone(b.dataset.buy,true);else setDone(b.dataset.undo,false)});
+$('#clrb').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer : vider';setTimeout(()=>{delete b.dataset.sure;b.textContent='Vider'},4000);return}
+  delete b.dataset.sure;b.textContent='Vider';for(const it of Object.values(S.items))if(it.done){delete S.items[it.id];remove('items/'+it.id)}render()});
 $('#start').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='seed')seed();else openEditor(null)});
 dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
   const p=e.target.closest('[data-pick]');if(p){setSlot(pk.slot,{d:p.dataset.pick});dlg.close();return}
@@ -862,7 +903,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
     case'shinv':navigator.share({title:'Meny',text:'Rejoins nos menus sur Meny :',url:inviteLink()}).catch(()=>{});break;
     case'leave':if(a.dataset.sure){try{localStorage.removeItem(LS+'-fam')}catch(e){}history.replaceState(null,'',location.pathname+'#semaine');location.reload()}else{a.dataset.sure='1';a.textContent='Confirmer : cet appareil ne sera plus synchronisé'}break;
     case'mkfam':{const b=crypto.getRandomValues(new Uint8Array(18));fam=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_');try{localStorage.setItem(LS+'-fam',fam)}catch(e){}history.replaceState(null,'',urlFor(location.hash));
-      Promise.all([...Object.keys(S.dishes).map(id=>send('dishes/'+id)),...Object.keys(S.weeks).map(k=>send('weeks/'+k)),send('settings/main')]).then(()=>{loadedD=true;openFamily();pull();setInterval(pull,30000)});break}
+      Promise.all([...Object.keys(S.dishes).map(id=>send('dishes/'+id)),...Object.keys(S.weeks).map(k=>send('weeks/'+k)),...Object.keys(S.items).map(id=>send('items/'+id)),send('settings/main')]).then(()=>{loadedD=true;openFamily();pull();setInterval(pull,30000)});break}
     case'del':if(a.dataset.sure){delDish(id);dlg.close()}else{a.dataset.sure='1';a.textContent='Confirmer la suppression'}break;
   }
 });

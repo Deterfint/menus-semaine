@@ -1,6 +1,6 @@
 # Meny
 
-Planificateur de menus familiaux : semaine, recettes, équilibre (végé / poisson / viande, légumineuses, légumes, variété) et liste de courses à copier dans Bring.
+Planificateur de menus familiaux : semaine, recettes, équilibre (groupes d'aliments, féculents, légumes, goûts) et liste de courses partagée (liste ou tuiles, articles libres ou tirés des menus).
 
 En ligne : https://deterfint.github.io/menus-semaine/
 
