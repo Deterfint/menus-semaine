@@ -102,6 +102,7 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .needs .lo{display:inline-flex;align-items:center;gap:8px}.needs .lo label{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}
 .needs .lo input[type=number]{width:3.4em}
 .offr th,.offr td+td{opacity:.45}
+.ago{font-size:12.5px;color:var(--mute)}
 .bdgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:2px}
 .bdg{font-size:12px;font-weight:700;border-radius:10px;padding:1px 7px;background:var(--bg);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .slot.off{background:repeating-linear-gradient(45deg,transparent 0 7px,var(--paper) 7px 14px);border:1px dashed var(--line);color:var(--mute);justify-content:center;align-items:center;font-weight:600}
@@ -418,7 +419,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1797788367';
+const APP_V='1798455353';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -526,6 +527,13 @@ function taste(d,who){const L=likesOf(d);let s=0;const fans=[],no=[];for(const m
 /* similar dishes (pizza / pinsa): links are stored on one side, read on both */
 const nearOf=d=>[...new Set([...(d.near||[]),...Object.values(S.dishes).filter(o=>(o.near||[]).includes(d.id)).map(o=>o.id)])].filter(id=>S.dishes[id]&&id!==d.id);
 function weekMeals(k,skip){const w=wk(k),out=[];for(let i=0;i<7;i++)for(const m of S.settings.meals){const key=i+'-'+m;const s=w.slots&&w.slots[key];if(s&&key!==skip&&cfgOf(w,key).on)out.push({i,m,key,s,d:s.d?S.dishes[s.d]:null})}return out}
+/* days between a planned meal and the previous time the same dish was on the menu (null = never before) */
+function daysSince(id,k,key){
+  const pos=x=>{const[i,m]=x.split('-');return +i*2+(m==='midi'?0:1)},here=pos(key),day=fromKey(k);let best=null;
+  for(const x in S.weeks){if(x>k)continue;const w=S.weeks[x];for(const y in w.slots||{}){const t=w.slots[y];if(!t||t.d!==id||(x===k&&pos(y)>=here)||!cfgOf(w,y).on)continue;
+    const n=Math.round((addDays(day,+key.split('-')[0])-addDays(fromKey(x),+y.split('-')[0]))/864e5);if(best===null||n<best)best=n}}
+  return best}
+const sinceTxt=n=>n===null?'Première fois':n===0?'Déjà à midi':`Il y a ${n} jour${n>1?'s':''}`;
 function weeksAgo(id,k){
   const keys=Object.keys(S.weeks).filter(x=>x<k).sort().reverse();
   for(const x of keys){const sl=S.weeks[x].slots||{};if(Object.values(sl).some(s=>s&&s.d===id))return Math.round((fromKey(k)-fromKey(x))/6048e5)}
@@ -621,7 +629,7 @@ function slotInner(w,i,m){
   const d=S.dishes[s.d];
   if(!d)return`<button class="slot" data-slot="${key}">${ml}<span class="nm">Recette supprimée</span></button>`;
   const t=typeOf(d);
-  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span>${bdg}${c.veg&&t!=='vege'?'<span class="wn">Repas prévu végétarien</span>':''}${fgBar(d,true)}</button>`;
+  return`<button class="slot t-${t}" data-slot="${key}">${ml}<span class="nm">${esc(d.n)}</span><span class="ago" title="Dernière fois que ce plat était au menu">${sinceTxt(daysSince(d.id,cur,key))}</span>${bdg}${c.veg&&t!=='vege'?'<span class="wn">Repas prévu végétarien</span>':''}${fgBar(d,true)}</button>`;
 }
 function renderWeek(){
   const st=S.settings,w=wk(cur),mon=fromKey(cur),today=keyOf(new Date());
