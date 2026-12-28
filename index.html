@@ -288,9 +288,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
       </div>
       <div>
         <h2>Points d'attention</h2>
-        <p class="sub">Variété et répétitions, cette semaine et la précédente.</p>
+        <p class="sub">Goûts, plats similaires et répétitions rapprochées.</p>
         <ul class="alerts" id="alerts"></ul>
-        <p class="note">Repères : varier les féculents (pas le même plus de 2 fois), des légumes à chaque repas, des légumineuses de temps en temps, et le même jour un midi et un soir différents.</p>
       </div>
     </div>
   </section>
@@ -429,7 +428,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1798456751';
+const APP_V='1798456917';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -552,21 +551,14 @@ function analyze(k,skip){
   const al=[],seen={};
   for(const x of ds)seen[x.d.id]=(seen[x.d.id]||0)+1;
   for(const id in seen)if(seen[id]>1)al.push(`${S.dishes[id].n} est prévu ${seen[id]} fois.`);
-  for(const b in c.bases)if(c.bases[b]>=3)al.push(`Beaucoup de ${b} : ${c.bases[b]} repas.`);
-  for(const v in c.vg)if(c.vg[v]>=3)al.push(`${cap(v)} dans ${c.vg[v]} repas : varie les légumes.`);
-  {const f=ds.filter(x=>prots(x.d).includes('fromage')).length;if(f>=4)al.push(`Fromage dans ${f} repas : varie les protéines (œufs, tofu, légumineuses).`)}
-  if(c.rouge>2)al.push(`Viande rouge ou porc ${c.rouge} fois : le repère est de 2 au maximum.`);
-  for(let i=0;i<6;i++){const a=new Set(ds.filter(x=>x.i===i).flatMap(x=>bases(x.d))),b=ds.filter(x=>x.i===i+1).flatMap(x=>bases(x.d)).find(v=>a.has(v));if(b)al.push(`${cap(b)} deux jours de suite (${DAYS[i].toLowerCase()} et ${DAYS[i+1].toLowerCase()}).`)}
   {const pr=new Set();for(const x of ds)for(const y of ds)if(x.d.id<y.d.id&&nearOf(x.d).includes(y.d.id)){const t=`${x.d.n} et ${y.d.n} se ressemblent : remplace l'un des deux.`;if(!pr.has(t)){pr.add(t);al.push(t)}}}
   const wkk=wk(k);c.fam={};for(const m of FAM)c.fam[m]={pres:0,aime:0};
   for(const x of ds){const cf=cfgOf(wkk,x.key),L=likesOf(x.d);for(const m of cf.who)if(L[m]!=null){c.fam[m].pres++;if(L[m]>=2)c.fam[m].aime++}
     const no=cf.who.filter(m=>L[m]===0);if(no.length)al.push(`${andList(no)} ${no.length>1?"n'aiment pas":"n'aime pas"} ${x.d.n} (${DAYS[x.i].toLowerCase()}).`)}
   c.days=[];if(S.settings.meals.length>1)for(let i=0;i<7;i++){const dd=ds.filter(x=>x.i===i),on=ms.filter(x=>x.i===i).length;
-    const st=dd.length>=2?dayIssues(dd[0].d,dd[1].d):null;c.days.push({n:dd.length,on,iss:st||[],st:dd.length<2?(dd.length?'half':'none'):st.length?'no':'ok'});if(st&&st.length)al.push(`${DAYS[i]} : ${st.join(', ')}.`)}
+    const st=dd.length>=2?dayIssues(dd[0].d,dd[1].d):null;c.days.push({n:dd.length,on,iss:st||[],st:dd.length<2?(dd.length?'half':'none'):st.length?'no':'ok'})}
   const lw=[...new Set(ds.filter(x=>weeksAgo(x.d.id,k)===1).map(x=>x.d.n))];
   if(lw.length)al.push(`Déjà au menu la semaine dernière : ${lw.join(', ')}.`);
-  const nv=ds.filter(x=>!hasVeg(x.d)).map(x=>x.d.n);
-  if(nv.length)al.push(`Peu de légumes dans : ${[...new Set(nv)].join(', ')}. Pense à une salade ou une soupe.`);
   return{ms,ds,c,al};
 }
 /* two meals of the same day: what makes the day unbalanced */
@@ -677,7 +669,7 @@ function renderWeek(){
         return`<b>${m}</b>${bar(HR.map(([r,cls,l,ic],j)=>({w:cnt[j],cls,t:ic,title:`${m} · ${l} : ${cnt[j]} repas`})).filter(x=>x.w),true)}<span>${ms.length}</span>`}).join('')}</div>`,'Repas de la semaine où chacun est présent'):''
   ].join(''):'<p class="note">Choisis des plats pour voir l\'équilibre de la semaine.</p>';
   $('#bases').innerHTML='';
-  $('#alerts').innerHTML=A.al.length?A.al.map(a=>`<li>${esc(a)}</li>`).join(''):`<li class="good">${c.n?'Rien à signaler : la semaine est variée.':'Rien à signaler pour l\'instant.'}</li>`;
+  $('#alerts').innerHTML=A.al.length?A.al.map(a=>`<li>${esc(a)}</li>`).join(''):`<li class="good">${c.n?'Rien à signaler.':'Rien à signaler pour l\'instant.'}</li>`;
 }
 function renderRecipes(){
   const q=norm(rf.q);
