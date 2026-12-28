@@ -82,7 +82,7 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .slot .ml{font-size:13px;color:var(--mute);font-weight:600}
 .slot .nm{font-family:"Young Serif",Georgia,serif;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .fgb{display:flex;gap:2px;width:100%;height:20px;margin:2px 0}.fgb i{flex:1 1 0;min-width:5px;border-radius:4px;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:12px;line-height:1}
-.fg-prot{background:color-mix(in srgb,#ef5e5c 50%,var(--bg))}.fg-lait{background:color-mix(in srgb,#1b8fd2 50%,var(--bg))}.fg-fec{background:color-mix(in srgb,#a8623c 50%,var(--bg))}.fg-gras{background:color-mix(in srgb,#f4cd47 50%,var(--bg))}.fg-fl{background:color-mix(in srgb,#139a6c 50%,var(--bg))}.fg-sucre{background:color-mix(in srgb,#f5aea2 50%,var(--bg))}
+.fg-prot{background:color-mix(in srgb,#ef5e5c 50%,var(--bg))}.fg-fec{background:color-mix(in srgb,#a8623c 50%,var(--bg))}.fg-gras{background:color-mix(in srgb,#f4cd47 50%,var(--bg))}.fg-fl{background:color-mix(in srgb,#139a6c 50%,var(--bg))}.fg-sucre{background:color-mix(in srgb,#f5aea2 50%,var(--bg))}
 .slot .fgb{margin-top:auto;height:10px}.fgd{margin-top:12px}.fgd .fgb{height:26px}.fgd .fgb i{font-size:15px}.fgd .fgb i{border-radius:4px}.fgd .fgl{margin-top:6px}
 .fgl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.fgl span{display:inline-flex;align-items:center;gap:6px}.fgl i{width:14px;height:9px;border-radius:3px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
@@ -279,7 +279,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
     </details>
     <div id="start"></div>
     <div class="board" id="board"></div>
-    <p class="fgl" aria-label="Légende des groupes d'aliments"><span><i class="fg-fl"></i>Fruits et légumes</span><span><i class="fg-fec"></i>Céréales, pommes de terre, légumineuses</span><span><i class="fg-prot"></i>Viande, poisson, œufs, tofu</span><span><i class="fg-lait"></i>Lait et fromages</span><span><i class="fg-gras"></i>Matières grasses</span><span><i class="fg-sucre"></i>Sucreries</span></p>
+    <p class="fgl" aria-label="Légende des groupes d'aliments"><span><i class="fg-fl"></i>Fruits et légumes</span><span><i class="fg-fec"></i>Féculents</span><span><i class="fg-prot"></i>Protéines</span><span><i class="fg-gras"></i>Matières grasses</span><span><i class="fg-sucre"></i>Sucreries</span></p>
     <div class="bal">
       <div>
         <h2>Équilibre de la semaine</h2>
@@ -428,7 +428,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1798455944';
+const APP_V='1798456498';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -480,14 +480,15 @@ const RAY=[
 const RAY_ORDER=['Fruits & légumes','Boucherie & poisson','Frais & laitier','Boulangerie','Épicerie','Épices & condiments','Divers'];
 function rayon(n){n=n.toLowerCase();for(const[r,ks]of RAY)if(ks.some(k=>n.includes(k)))return r;return'Divers'}
 
-/* food groups (pyramide alimentaire): share of each group in a dish, by estimated weight */
-const FG=[['prot','Viande, poisson, œufs, tofu'],['lait','Lait et fromages'],['fec','Céréales, pommes de terre, légumineuses'],['gras','Matières grasses'],['fl','Fruits et légumes'],['sucre','Sucreries']];
+/* food groups (proteins include cheese, dairy and pulses): share of each group in a dish, by estimated weight */
+const FG=[['prot','Protéines'],['fec','Féculents'],['gras','Matières grasses'],['fl','Fruits et légumes'],['sucre','Sucreries']];
 const FGK=[
  [null,['sel','poivre','épice','herbes','basilic','menthe','persil','coriandre','aneth','ciboulette','thym','laurier','origan','romarin','muscade','cumin','curry','paprika','ras-el','piment','cannelle','safran','gingembre','levure','aromat','vinaigre','sauce soja','moutarde','ketchup','miso','vin ','madère','bouillon',' eau','fécule','zaatar','sumac','harissa']],
- ['gras',['huile','beurre','crème','lard','pesto','noix','noisette','amande','cacahu',' pignon','sésame','tahin','mayonnaise','olives','lait de coco','coco']],
+ ['gras',['huile','beurre','crème','lard','pesto','noix','noisette','amande','cacahu','pistache','tournesol',' pignon','sésame','tahin','mayonnaise','olives','lait de coco','coco']],
  ['fl',['haricots verts','petits pois','pois mange','maïs','laitue']],
- ['fec',['pomme de terre','pommes de terre','patate',' riz','risotto','risgr','pâte','pâtes','spaghetti','linguine','tagliatelle','penne','tortellini','gnocchi','nouille','semoule','couscous','boulgour','quinoa','blé','ebly','épeautre','orge','polenta','farine','pain','baguette','bagel','pita','tortilla','wrap','pinsa','pizza','lentille','pois chiche','haricot','fève','edamame','falafel','flocons','malloreddus','spätzli','crêpe','galette','biscotte','croûton']],
- ['lait',['lait','yaourt','yogourt','fromage','gruyère','mozzarella','parmesan','feta','féta','halloumi','ricotta','mascarpone','emmental','comté','chèvre','cheddar','raclette','sbrinz','burrata','pecorino','tomme','vacherin','séré','skyr','quark']],
+ ['prot',['lentille','pois chiche','haricot',' fève','edamame','falafel','houmous']],
+ ['fec',['pomme de terre','pommes de terre','patate',' riz','risotto','risgr','pâte','pâtes','spaghetti','capellini','chapelure','linguine','tagliatelle','penne','tortellini','gnocchi','nouille','semoule','couscous','boulgour','quinoa','blé','ebly','épeautre','orge','polenta','farine','pain','baguette','bagel','pita','tortilla','wrap','pinsa','pizza','flocons','malloreddus','spätzli','crêpe','galette','biscotte','croûton']],
+ ['prot',['lait','yaourt','yogourt','fromage','gruyère','mozzarella','parmesan','feta','féta','halloumi','ricotta','mascarpone','emmental','comté','chèvre','cheddar','raclette','sbrinz','burrata','pecorino','tomme','vacherin','séré','skyr','quark']],
  ['prot',['bœuf','boeuf',' veau','agneau','poulet','dinde','porc','jambon','viande','haché','saucisse','cervelas','lardon','chorizo','saumon','thon','cabillaud','truite','poisson','crevette','sardine','maquereau','œuf','oeuf','tofu','tempeh','seitan','végétal','steak','émincé','nuggets']],
  ['sucre',['sucre','miel','chocolat','confiture','sirop','caramel']]];
 /* grams for one piece / spoon when no weight is given */
@@ -501,7 +502,7 @@ function foodGroups(d){const w={};for(const g of d.ing||[]){const k=fgOf(g.n);if
   const tot=Object.values(w).reduce((a,b)=>a+b,0);if(!tot)return[];
   return FG.filter(([k])=>w[k]>0).map(([k,l])=>({k,l,p:w[k]/tot}))}
 /* icons shown inside the bar segments */
-const FGI={prot:'🍳',lait:'🧀',fec:'🍞',gras:'🫒',fl:'🥦',sucre:'🍬'};
+const FGI={prot:'🍳',fec:'🍞',gras:'🫒',fl:'🥦',sucre:'🍬'};
 /* item → [icon, colour of the icon]: starches, vegetables, then items of the other groups */
 const ICO=[['pomme de terre','🥔','#c9a063'],['pommes de terre','🥔','#c9a063'],['patate','🥔','#c9a063'],['pâte à pizza','🍕','#e8784a'],['pizza','🍕','#e8784a'],['pâte à tarte','🥧','#d9a55a'],['tarte','🥧','#d9a55a'],['pâtes','🍝','#f0c65a'],['spaghetti','🍝','#f0c65a'],['nouille','🍜','#e8c27a'],['riz','🍚','#ddd6c6'],['pain','🍞','#c98b4a'],['semoule','🌾','#e0c27a'],['céréale','🌾','#d8b56a'],['blé','🌾','#d8b56a'],['gnocchi','🥟','#e6cfa0'],['tortilla','🌯','#e3c07a'],['wrap','🌯','#e3c07a'],['crêpe','🥞','#e8b860'],['galette','🥞','#e8b860'],['polenta','🌽','#f2c53d'],
   ['tomate','🍅','#e5534b'],['salade','🥬','#7cbf5a'],['épinard','🥬','#3f8f3a'],['chou-fleur','🥦','#e6dfc6'],['chou','🥬','#9ac46a'],['céleri','🥬','#a8c97a'],['concombre','🥒','#4f9a4a'],['courgette','🥒','#6aa846'],['carotte','🥕','#f08a2c'],['champignon','🍄','#c9926a'],['poivron','🫑','#e45a3a'],['petits pois','🫛','#7dbb45'],['mange-tout','🫛','#7dbb45'],['haricots verts','🫛','#5fa040'],['avocat','🥑','#8ab04a'],['brocoli','🥦','#3f8f3a'],['maïs','🌽','#f2c53d'],['aubergine','🍆','#8a5a9c'],['oignon','🧅','#c99a6a'],['poireau','🧅','#9cc46a'],['ail','🧄','#e3dbc6'],['courge','🎃','#f08a2c'],['potiron','🎃','#f08a2c'],['fenouil','🌿','#b7d38a'],['asperge','🌿','#8fb35a'],['roquette','🌿','#5f9e3f'],
@@ -552,6 +553,7 @@ function analyze(k,skip){
   for(const id in seen)if(seen[id]>1)al.push(`${S.dishes[id].n} est prévu ${seen[id]} fois.`);
   for(const b in c.bases)if(c.bases[b]>=3)al.push(`Beaucoup de ${b} : ${c.bases[b]} repas.`);
   for(const v in c.vg)if(c.vg[v]>=3)al.push(`${cap(v)} dans ${c.vg[v]} repas : varie les légumes.`);
+  {const f=ds.filter(x=>prots(x.d).includes('fromage')).length;if(f>=4)al.push(`Fromage dans ${f} repas : varie les protéines (œufs, tofu, légumineuses).`)}
   if(c.rouge>2)al.push(`Viande rouge ou porc ${c.rouge} fois : le repère est de 2 au maximum.`);
   for(let i=0;i<6;i++){const a=new Set(ds.filter(x=>x.i===i).flatMap(x=>bases(x.d))),b=ds.filter(x=>x.i===i+1).flatMap(x=>bases(x.d)).find(v=>a.has(v));if(b)al.push(`${cap(b)} deux jours de suite (${DAYS[i].toLowerCase()} et ${DAYS[i+1].toLowerCase()}).`)}
   {const pr=new Set();for(const x of ds)for(const y of ds)if(x.d.id<y.d.id&&nearOf(x.d).includes(y.d.id)){const t=`${x.d.n} et ${y.d.n} se ressemblent : remplace l'un des deux.`;if(!pr.has(t)){pr.add(t);al.push(t)}}}
@@ -659,13 +661,13 @@ function renderWeek(){
   const ve=Object.entries(c.vg).sort((a,b)=>b[1]-a[1]),nvg=ve.length,wv=Math.min(5,c.n),novg=A.ds.filter(x=>!hasVeg(x.d)).length;
   const gw={};for(const x of A.ds)for(const g of foodGroups(x.d))gw[g.k]=(gw[g.k]||0)+g.p;const gt=Object.values(gw).reduce((a,b)=>a+b,0);
   /* food pyramid: fixed shape, one colour per level; small on the page, full size with names and real shares in a dialog */
-  const LV=[['sucre','Sucreries'],['gras','Matières grasses'],['prot','Protéines'],['lait','Lait et fromages'],
+  const LV=[['sucre','Sucreries'],['gras','Matières grasses'],['prot','Protéines'],
     ['fec','Féculents',kinds<want||over.length,`${kinds} sorte${kinds>1?'s':''}`+(kinds<want?`, viser ${want}`:over.length?`, ${over[0][0]} ×${over[0][1]}`:'')],
     ['fl','Fruits et légumes',nvg<wv||novg,`${nvg} légume${nvg>1?'s':''}`+(nvg<wv?`, viser ${wv}`:novg?`, ${novg} repas sans`:'')]];
   const pw=y=>14+86*y/LV.length,shp=j=>{const a=pw(j),b=pw(j+1),x=((1-a/b)*50).toFixed(2);return`width:${b.toFixed(2)}%;clip-path:polygon(${x}% 0,${100-x}% 0,100% 100%,0 100%)`};
   const pcs=LV.map(([k])=>Math.round((gw[k]||0)/(gt||1)*100)),pct=j=>gw[LV[j][0]]&&!pcs[j]?'< 1':pcs[j],nil=k=>gw[k]?'':' nil';
   const pyr=`<button type="button" class="pyb" data-pyr aria-label="Agrandir la pyramide : ${LV.map((g,j)=>g[1]+' '+pct(j)+' %').reverse().join(', ')}" title="Voir en grand">${LV.map(([k],j)=>`<i class="fg-${k}${nil(k)}" style="${shp(j)}"></i>`).join('')}</button>`;
-  pyrBig=`<div class="pyr">${LV.map(([k,l,low,tx],j)=>`<div class="pyt"><span class="pys fg-${k}${nil(k)}" aria-hidden="true" style="${shp(j)}">${FGI[k]}</span><span class="pyl"><b>${l}</b><span>${pct(j)} %${tx?` · <span class="${low?'low':''}">${tx}</span>`:''}</span></span></div>`).join('')}</div><p class="note">Le pourcentage est la part de chaque groupe dans le poids des ingrédients de la semaine.</p>`;
+  pyrBig=`<div class="pyr">${LV.map(([k,l,low,tx],j)=>`<div class="pyt"><span class="pys fg-${k}${nil(k)}" aria-hidden="true" style="${shp(j)}">${FGI[k]}</span><span class="pyl"><b>${l}</b><span>${pct(j)} %${tx?` · <span class="${low?'low':''}">${tx}</span>`:''}</span></span></div>`).join('')}</div><p class="note">Le pourcentage est la part de chaque groupe dans le poids des ingrédients de la semaine. Protéines : viande, poisson, œufs, tofu, fromages, laitages et légumineuses.</p>`;
   const fam=FAM.filter(m=>A.ds.some(x=>cfgOf(w,x.key).who.includes(m))),dys=c.days||[];
   const HR=[[3,'seg-ok','♥♥♥','♥♥♥'],[2,'seg-ok2','♥♥','♥♥'],[1,'seg-mid','♥','♥'],[0,'seg-no','n\'aime pas','♡'],[null,'seg-0','pas noté','?']];
   $('#meters').innerHTML=c.n?[
