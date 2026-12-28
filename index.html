@@ -105,13 +105,12 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .slot{position:relative}
 .ago{position:absolute;top:7px;right:7px;min-width:27px;height:27px;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-size:11px;font-weight:700;line-height:1;color:color-mix(in srgb,#4f7f88 65%,var(--ink));background:color-mix(in srgb,#4f7f88 14%,transparent);border:1.5px solid color-mix(in srgb,#4f7f88 60%,transparent)}
 .slot>.ago:first-child+.nm{padding-right:26px}
-.pyr{display:flex;flex-direction:column;gap:3px}
-.pyt{display:grid;grid-template-columns:minmax(0,1fr) 9.2em;gap:10px;align-items:center}
-.pys{justify-self:center;display:grid;place-items:center;height:52px;font-size:22px;line-height:1}
-.pys.nil,.pyb .nil{background:var(--line)}.pys.nil{filter:grayscale(1);opacity:.6}
-.pyb{align-self:flex-start;width:132px;padding:6px;border:0;background:none;border-radius:10px;cursor:zoom-in;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s}
-.pyb i{height:16px}.pyb:hover{background:var(--paper)}
-.pyl{font-size:14px;line-height:1.25}.pyl b{display:block}.pyl span{color:var(--mute);font-size:13px}.pyl .low{color:var(--warn)}
+.dg{width:100%;table-layout:fixed;border-collapse:collapse}
+.dg th,.dg td{padding:0;text-align:center;background:none;border:0;font-size:13px;font-weight:600;color:var(--mute)}
+.dg thead th{padding-bottom:4px}.dg thead td{width:7.2em}.dg tbody th{text-align:left;color:var(--ink);line-height:1.2}
+.dg tbody td{height:40px}.dg i{display:inline-block;vertical-align:middle;width:var(--d);height:var(--d);border-radius:50%}
+.dg i.no{width:4px;height:4px;background:var(--line)}i.nil{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--warn);box-sizing:border-box}.dg i.nil{width:12px;height:12px}
+.low{color:var(--warn);font-weight:600}
 .bdgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:2px}
 .bdg{font-size:12px;font-weight:700;border-radius:10px;padding:1px 7px;background:var(--bg);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .slot.off{background:repeating-linear-gradient(45deg,transparent 0 7px,var(--paper) 7px 14px);border:1px dashed var(--line);color:var(--mute);justify-content:center;align-items:center;font-weight:600}
@@ -428,7 +427,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1798456498';
+const APP_V='1798456628';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -637,7 +636,6 @@ function slotInner(w,i,m){
   const t=typeOf(d),ago=daysSince(d.id,cur,key),agoT=ago===0?'Déjà au menu à midi':`Au menu ${ago} jour${ago>1?'s':''} plus tôt`;
   return`<button class="slot t-${t}" data-slot="${key}">${ml}${ago===null?'':`<span class="ago" title="${agoT}" aria-label="${agoT}">${ago}J</span>`}<span class="nm">${esc(d.n)}</span>${bdg}${c.veg&&t!=='vege'?'<span class="wn">Repas prévu végétarien</span>':''}${fgBar(d,true)}</button>`;
 }
-let pyrBig='';
 function renderWeek(){
   const st=S.settings,w=wk(cur),mon=fromKey(cur),today=keyOf(new Date());
   $('#ppl').value=document.activeElement===$('#ppl')?$('#ppl').value:st.people;
@@ -659,19 +657,18 @@ function renderWeek(){
   const row=(l,st,vis,txt)=>`<div class="sr ${st}"><header>${l}</header>${vis}${txt?`<span class="mv">${txt}</span>`:''}</div>`;
   const be=Object.entries(c.bases).sort((a,b)=>b[1]-a[1]),nb=be.reduce((a,x)=>a+x[1],0),kinds=be.length,want=Math.min(4,nb),over=be.filter(x=>x[1]>2);
   const ve=Object.entries(c.vg).sort((a,b)=>b[1]-a[1]),nvg=ve.length,wv=Math.min(5,c.n),novg=A.ds.filter(x=>!hasVeg(x.d)).length;
-  const gw={};for(const x of A.ds)for(const g of foodGroups(x.d))gw[g.k]=(gw[g.k]||0)+g.p;const gt=Object.values(gw).reduce((a,b)=>a+b,0);
-  /* food pyramid: fixed shape, one colour per level; small on the page, full size with names and real shares in a dialog */
-  const LV=[['sucre','Sucreries'],['gras','Matières grasses'],['prot','Protéines'],
-    ['fec','Féculents',kinds<want||over.length,`${kinds} sorte${kinds>1?'s':''}`+(kinds<want?`, viser ${want}`:over.length?`, ${over[0][0]} ×${over[0][1]}`:'')],
-    ['fl','Fruits et légumes',nvg<wv||novg,`${nvg} légume${nvg>1?'s':''}`+(nvg<wv?`, viser ${wv}`:novg?`, ${novg} repas sans`:'')]];
-  const pw=y=>14+86*y/LV.length,shp=j=>{const a=pw(j),b=pw(j+1),x=((1-a/b)*50).toFixed(2);return`width:${b.toFixed(2)}%;clip-path:polygon(${x}% 0,${100-x}% 0,100% 100%,0 100%)`};
-  const pcs=LV.map(([k])=>Math.round((gw[k]||0)/(gt||1)*100)),pct=j=>gw[LV[j][0]]&&!pcs[j]?'< 1':pcs[j],nil=k=>gw[k]?'':' nil';
-  const pyr=`<button type="button" class="pyb" data-pyr aria-label="Agrandir la pyramide : ${LV.map((g,j)=>g[1]+' '+pct(j)+' %').reverse().join(', ')}" title="Voir en grand">${LV.map(([k],j)=>`<i class="fg-${k}${nil(k)}" style="${shp(j)}"></i>`).join('')}</button>`;
-  pyrBig=`<div class="pyr">${LV.map(([k,l,low,tx],j)=>`<div class="pyt"><span class="pys fg-${k}${nil(k)}" aria-hidden="true" style="${shp(j)}">${FGI[k]}</span><span class="pyl"><b>${l}</b><span>${pct(j)} %${tx?` · <span class="${low?'low':''}">${tx}</span>`:''}</span></span></div>`).join('')}</div><p class="note">Le pourcentage est la part de chaque groupe dans le poids des ingrédients de la semaine. Protéines : viande, poisson, œufs, tofu, fromages, laitages et légumineuses.</p>`;
+
+  /* day grid: one row per group, one column per day; dot area = share of the group in the day's meals */
+  const dayG=DAYS.map((_,i)=>{const ds=A.ds.filter(x=>x.i===i),o={};for(const x of ds)for(const g of foodGroups(x.d))o[g.k]=(o[g.k]||0)+g.p/ds.length;return ds.length?o:null});
+  const grid=`<table class="dg"><thead><tr><td></td>${DAYS.map(d=>`<th scope="col" abbr="${d}">${d.slice(0,2)}</th>`).join('')}</tr></thead><tbody>${[['fl','Fruits et légumes'],['fec','Féculents'],['prot','Protéines']].map(([k,l])=>`<tr><th scope="row">${l}</th>${dayG.map((o,i)=>{
+    if(!o)return`<td><i class="no" role="img" aria-label="Pas de recette"></i></td>`;const pc=Math.round((o[k]||0)*100),t=`${DAYS[i]} : ${pc?pc+' %':'absent'}`;
+    return`<td><i class="${pc?'fg-'+k:'nil'}" role="img" aria-label="${t}" title="${l}, ${t}"${pc?` style="--d:${Math.max(6,34*Math.sqrt(pc/100)).toFixed(1)}px"`:''}></i></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+  const vr=(low,t)=>low?`<b class="low">${t}</b>`:t;
+  const gnote=`<p class="note" style="margin:0">${vr(nvg<wv||novg,`${nvg} légume${nvg>1?'s':''} différent${nvg>1?'s':''}`+(nvg<wv?`, viser ${wv}`:novg?`, ${novg} repas sans`:''))} · ${vr(kinds<want||over.length,`${kinds} sorte${kinds>1?'s':''} de féculents`+(kinds<want?`, viser ${want}`:over.length?`, ${over[0][0]} ×${over[0][1]}`:''))}${dayG.some(o=>o&&['fl','fec','prot'].some(k=>!Math.round((o[k]||0)*100)))?'<br><i class="nil"></i> groupe absent ce jour-là':''}</p>`;
   const fam=FAM.filter(m=>A.ds.some(x=>cfgOf(w,x.key).who.includes(m))),dys=c.days||[];
   const HR=[[3,'seg-ok','♥♥♥','♥♥♥'],[2,'seg-ok2','♥♥','♥♥'],[1,'seg-mid','♥','♥'],[0,'seg-no','n\'aime pas','♡'],[null,'seg-0','pas noté','?']];
   $('#meters').innerHTML=c.n?[
-    pyr,
+    grid+gnote,
     dys.length?row('Équilibre du jour',dys.some(d=>d.st==='no')?'no':'ok',bar(dys.map((d,i)=>({w:1,t:DAYS[i].slice(0,2),cls:d.st==='ok'?'seg-ok':d.st==='no'?'seg-no':'seg-0',title:DAYS[i]+' : '+(d.st==='ok'?'repas complémentaires':d.st==='no'?d.iss.join(', '):d.n?'un seul repas choisi':'aucun repas choisi')})),true),
       dys.some(d=>d.st==='no')?dys.map((d,i)=>d.st==='no'?`${DAYS[i]} : ${d.iss.join(', ')}`:'').filter(Boolean).join(' · '):'Midi et soir : féculents, protéines et légumes différents'):'',
     fam.length?row('Goûts',fam.every(m=>c.fam[m].aime>=Math.ceil(c.fam[m].pres/2))?'ok':'no',`<div class="sm">${fam.map(m=>{const ms=A.ds.filter(x=>cfgOf(w,x.key).who.includes(m)),cnt=HR.map(([r])=>ms.filter(x=>(likesOf(x.d)[m]??null)===r).length);
@@ -811,7 +808,6 @@ const dlg=$('#dlg'),dc=$('#dc');
 const show=()=>{if(!dlg.open)dlg.showModal();dc.scrollTop=0};
 let pk={slot:null,q:'',t:'all'};
 const head=(t,sub)=>`<div class="dlgh"><div><h2>${t}</h2>${sub||''}</div><button class="x" data-act="close" aria-label="Fermer">×</button></div>`;
-$('#meters').addEventListener('click',e=>{if(!e.target.closest('[data-pyr]'))return;pk.slot=null;dc.innerHTML=head('Pyramide de la semaine')+pyrBig;show()});
 function openPicker(slot){
   pk={slot,q:'',t:'all'};
   const[i,m]=slot.split('-'),s=wk(cur).slots[slot],d=s&&s.d&&S.dishes[s.d];
