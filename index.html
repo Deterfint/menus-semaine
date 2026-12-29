@@ -415,7 +415,7 @@ async function pull(){
     if(JSON.stringify(o)!==JSON.stringify(S)){S.dishes=o.dishes;S.weeks=o.weeks;S.settings=o.settings;S.items=o.items;saveLocal()}
     for(const id of add)send('dishes/'+id);
     if(!cleaned){cleaned=true;const old=Date.now()-30*864e5;for(const it of Object.values(S.items))if(it.done&&(it.doneAt||0)<old){delete S.items[it.id];send('items/'+it.id)}}
-    loadedD=true;addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();addPack8();addPack9();render();
+    loadedD=true;addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();addPack8();addPack9();addPack10();render();
     status('Menus partagés avec la famille · à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){if(!loadedD){loadedD=true;render()}status('Hors ligne : dernière version enregistrée sur cet appareil.')}
 }
@@ -430,7 +430,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1798556051';
+const APP_V='1798557005';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -477,7 +477,7 @@ const RAY=[
 ['Boucherie & poisson',['bœuf','boeuf','haché','poulet','saumon','cabillaud','jambon','lardon','porc','saucisse','dinde','poisson','crevette','thon']],
 ['Fruits & légumes',['tomate','oignon','ail','carotte','courgette','poireau','brocoli','poivron','salade','champignon','pomme','citron','persil','coriandre','basilic','aneth','épinard','échalote','gingembre','avocat','chou','céleri','concombre','ciboulette','aubergine','haricots verts','mange-tout','courge','fenouil','banane']],
 ['Boulangerie',['pain','tortilla','baguette']],
-['Épices & condiments',['sel','poivre','huile','vinaigre','cumin','curry','paprika','moutarde','sauce soja','sucre','thym','laurier','cannelle','piment','origan','muscade','ras-el-hanout','vin blanc']],
+['Épices & condiments',['sel','poivre','huile','vinaigre','cumin','curcuma','curry','paprika','moutarde','sauce soja','sucre','thym','laurier','cannelle','piment','origan','muscade','ras-el-hanout','vin blanc']],
 ['Épicerie',['pâtes','spaghetti','riz','lentille','semoule','farine','nouilles','conserve']]];
 const RAY_ORDER=['Fruits & légumes','Boucherie & poisson','Frais & laitier','Boulangerie','Épicerie','Épices & condiments','Divers'];
 function rayon(n){n=n.toLowerCase();for(const[r,ks]of RAY)if(ks.some(k=>n.includes(k)))return r;return'Divers'}
@@ -485,7 +485,7 @@ function rayon(n){n=n.toLowerCase();for(const[r,ks]of RAY)if(ks.some(k=>n.includ
 /* food groups (proteins include cheese, dairy and pulses): share of each group in a dish, by estimated weight */
 const FG=[['prot','Protéines'],['fec','Féculents'],['gras','Matières grasses'],['fl','Fruits et légumes'],['sucre','Sucreries']];
 const FGK=[
- [null,['sel','poivre','épice','herbes','basilic','menthe','persil','coriandre','aneth','ciboulette','thym','laurier','origan','romarin','muscade','cumin','curry','paprika','ras-el','piment','cannelle','safran','gingembre','levure','aromat','vinaigre','sauce soja','moutarde','ketchup','miso','vin ','madère','bouillon',' eau','fécule','zaatar','sumac','harissa']],
+ [null,['sel','poivre','épice','herbes','basilic','menthe','persil','coriandre','aneth','ciboulette','thym','laurier','origan','romarin','muscade','cumin','curcuma','curry','paprika','ras-el','piment','cannelle','safran','gingembre','levure','aromat','vinaigre','sauce soja','moutarde','ketchup','miso','vin ','madère','bouillon',' eau','fécule','zaatar','sumac','harissa']],
  ['gras',['huile','beurre','crème','lard','pesto','noix','noisette','amande','cacahu','pistache','tournesol',' pignon','sésame','tahin','mayonnaise','olives','lait de coco','coco']],
  ['fl',['haricots verts','petits pois','pois mange','maïs','laitue']],
  ['prot',['lentille','pois chiche','haricot',' fève','edamame','falafel','houmous']],
@@ -494,7 +494,7 @@ const FGK=[
  ['prot',['bœuf','boeuf',' veau','agneau','poulet','dinde','porc','jambon','viande','haché','saucisse','cervelas','lardon','chorizo','saumon','thon','cabillaud','truite','poisson','crevette','sardine','maquereau','œuf','oeuf','tofu','tempeh','seitan','végétal','steak','émincé','nuggets']],
  ['sucre',['sucre','miel','chocolat','confiture','sirop','caramel']]];
 /* grams for one piece / spoon when no weight is given */
-const PIECE=[['œuf',60],['oeuf',60],['gousse',5],['ail',5],['salade',250],['poireau',150],['oignon nouveau',20],['oignon',100],['échalote',30],['avocat',150],['citron',100],['tomate',120],['courgette',200],['aubergine',250],['poivron',150],['carotte',100],['concombre',300],['brocoli',400],['céleri',60],['pomme de terre',150],['pommes de terre',150],['mozzarella',125],['bagel',90],['pita',60],['libanais',70],['burger',70],['tortilla',40],['pain de mie',25],['pain',250],['pâte brisée',250],['pâte',260],['pinsa',230],['falafel',25],['steak',100],['tranche',30],['boîte',140],['bouquet',0],['sachet',0],['pincée',0],['branche',60]];
+const PIECE=[['chou-fleur',800],['patate',300],['grenade',250],['œuf',60],['oeuf',60],['gousse',5],['ail',5],['salade',250],['poireau',150],['oignon nouveau',20],['oignon',100],['échalote',30],['avocat',150],['citron',100],['tomate',120],['courgette',200],['aubergine',250],['poivron',150],['carotte',100],['concombre',300],['brocoli',400],['céleri',60],['pomme de terre',150],['pommes de terre',150],['mozzarella',125],['bagel',90],['pita',60],['libanais',70],['burger',70],['tortilla',40],['pain de mie',25],['pain',250],['pâte brisée',250],['pâte',260],['pinsa',230],['falafel',25],['steak',100],['tranche',30],['boîte',140],['bouquet',0],['sachet',0],['pincée',0],['branche',60]];
 function fgOf(n){n=' '+n.toLowerCase()+' ';for(const[g,ks]of FGK)if(ks.some(k=>n.includes(k)))return g;return'fl'}
 function grams(g){const{fam,mult}=unit(g.u),q=g.q==null?1:g.q;
   if(fam==='g'||fam==='ml')return q*mult;
@@ -1075,6 +1075,10 @@ const PACK9=[
 ['r906','Capellinis au citron, coriandre et pistaches','légumes seuls','pâtes','salade',0,30,'500 g capellinis|2 citrons (jus et zeste)|50 g pistaches émondées|1 bouquet coriandre|100 g beurre salé|1 salade verte|sel, poivre','Concasser les pistaches, effeuiller la coriandre.|Porter à ébullition jus et zestes de citron, frémir 2 min, ajouter le beurre en cubes en fouettant pour une sauce lisse. Saler, poivrer, garder au chaud.|Cuire les pâtes à l\'eau bouillante salée.|Égoutter, mélanger aussitôt avec la sauce, la coriandre et les pistaches. Poivrer et servir avec la salade.','r501'],
 ['r907','Pasta alla Norma','fromage','pâtes','aubergines|tomates',1,65,'350 g pâtes|1,2 kg aubergines|1 bouquet basilic|1 gousse ail|800 g tomates mûres|70 g ricotta salata (ou pecorino, parmesan)|5 cl huile d\'olive|sel, poivre','Sauce : cuire les tomates avec l\'ail, un peu d\'huile et du sel, jusqu\'à obtenir environ 400 g.|Couper les aubergines en tranches de 1 cm, les badigeonner d\'huile et les griller au four des deux côtés jusqu\'à ce qu\'elles soient dorées, saler.|Cuire les pâtes al dente, mélanger avec la sauce, le basilic et la moitié du fromage râpé, puis les aubergines.|Parsemer du reste de fromage, poivrer et servir chaud.','r211']];
 function addPack9(){addPackList('r9',PACK9)}
+const PACK10=[
+['r1001','Salade de patate douce rôtie, grenade et feta','fromage|légumineuses','patate douce|pain','patate douce',1,50,'4 patates douces|1 grenade|1 oignon rouge|2 c. à s. jus de citron|1 bouquet herbes fraîches|180 g feta|400 g lentilles cuites|2 c. à c. miel|1 c. à c. paprika fumé|1 c. à c. moutarde|7 c. à s. huile d\'olive|200 g pain (à toaster)|sel, poivre','Four à 210 °C. Éplucher les patates douces, les couper en gros cubes et les mélanger avec 2 c. à s. d\'huile, le paprika fumé, sel et poivre. Rôtir 25 à 30 min sur une plaque en retournant à mi-cuisson.|Émincer l\'oignon, couper la feta en cubes, égrener la grenade, ciseler les herbes.|Vinaigrette : mélanger moutarde, miel et jus de citron, puis émulsionner avec 5 c. à s. d\'huile.|Toaster le pain en tranches.|Mélanger patates douces, lentilles, oignon, feta, grenade et herbes. Arroser de vinaigrette et servir avec le pain toasté.'],
+['r1002','Choux rôtis aux épices, boulgour et crème de pignons au safran','légumineuses','boulgour','chou-fleur|brocoli',1,60,'1 petit chou-fleur blanc|1/2 chou-fleur vert (ou brocoli, romanesco)|480 g pois chiches cuits|250 g boulgour|1 gousse ail|1 bouquet persil plat|20 cl crème entière|100 g pignons de pin|6 c. à s. huile d\'olive|1 c. à c. curcuma|1 c. à c. cumin|1/2 c. à c. piment doux|1 dose safran en pistils (0,1 g)|sel, poivre','Four à 210 °C. Détailler les choux en petits bouquets. Mélanger 5 c. à s. d\'huile, curcuma, cumin, piment doux, sel et poivre, puis en enrober les choux, les pois chiches rincés et séchés et l\'ail en chemise.|Étaler en une seule couche sur deux plaques et rôtir 25 à 30 min en retournant à mi-cuisson.|Faire infuser le safran 10 min dans 2 c. à s. d\'eau tiède. Cuire le boulgour à l\'eau salée selon le paquet, égoutter.|Torréfier les pignons 3 min à sec, en réserver une poignée. Mixer le reste avec la crème, le safran et son eau, la pulpe de l\'ail rôti, sel et poivre. Réchauffer à feu doux si besoin.|Étaler la crème dans un plat creux, ajouter le boulgour, les choux et les pois chiches. Finir avec un filet d\'huile, les pignons réservés et le persil ciselé.']];
+function addPack10(){addPackList('r10',PACK10)}
 function addPack4(){addPackList('r4',PACK4)}
 function addPack5(){addPackList('r5',PACK5)}
 function addPackList(tag,list){
@@ -1091,7 +1095,7 @@ function seed(){
   putWeek(cur,w);
 }
 $('#famb').addEventListener('click',openFamily);
-if(!online()){addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();addPack8();addPack9()}
+if(!online()){addPack2();addPack3();addPack4();addPack5();addPack6();addPack7();addPack8();addPack9();addPack10()}
 route();
 }
 </script>
