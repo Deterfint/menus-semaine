@@ -109,6 +109,8 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .dg th,.dg td{padding:0;text-align:center;background:none;border:0;font-size:13px;font-weight:600;color:var(--mute)}
 .dg thead th{padding-bottom:4px}.dg thead td{width:7.2em}.dg tbody th{text-align:left;color:var(--ink);line-height:1.2}
 .dg tbody td{height:40px}.dg i{display:inline-block;vertical-align:middle;width:var(--d);height:var(--d);border-radius:50%}
+.dg i[style]{position:relative}.dg .avg i[style]::after{content:"";position:absolute;left:50%;top:50%;width:var(--m);height:var(--m);transform:translate(-50%,-50%);box-sizing:border-box;border:1px solid var(--ink);border-radius:50%;opacity:.6;pointer-events:none}
+i.mean{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid var(--ink);opacity:.6;box-sizing:border-box;vertical-align:-1px}
 .dg i.no{width:4px;height:4px;background:var(--line)}i.nil{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--warn);box-sizing:border-box}.dg i.nil{width:12px;height:12px}
 .low{color:var(--warn);font-weight:600}
 .bdgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:2px}
@@ -146,7 +148,7 @@ body.nosel{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .sr .fgb{height:14px;margin:0}.sr .fgb i{border-radius:4px}.sr .fgb.tx{height:28px}.sr .fgb.tx i{display:grid;place-items:center;font:600 16px/1 Figtree,system-ui,sans-serif;white-space:nowrap;font-style:normal;color:var(--ink);overflow:hidden}
 .sr .mv{font-size:13px;font-weight:400;line-height:1.35;color:var(--mute);white-space:normal;text-align:left}
 .sr .fgl .dv{color:var(--mute);opacity:.85}.sr .fgl{margin:0;gap:3px 12px;font-size:12.5px}
-.sm{display:grid;grid-template-columns:1.2em 1fr 2.4em;gap:6px 8px;align-items:center;font-size:13px}.sm b{font-size:14px}.sm span:last-child{color:var(--mute);text-align:right}
+.sm{display:grid;grid-template-columns:1.2em 1fr 2.4em;gap:6px 8px;align-items:center;font-size:13px}.sm b{font-size:14px}.sm>span:not(.fgb){color:var(--mute);text-align:right}
 .seg-ok{background:color-mix(in srgb,var(--veg) 50%,var(--bg))}.seg-ok2{background:color-mix(in srgb,var(--veg) 28%,var(--bg))}.seg-mid{background:color-mix(in srgb,#f4cd47 40%,var(--bg))}.seg-no{background:color-mix(in srgb,var(--warn) 80%,var(--bg))}.seg-0{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
 .mr{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) minmax(0,9.5em);gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .mr b{font-weight:600}
@@ -428,7 +430,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1798456917';
+const APP_V='1798556051';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -654,11 +656,13 @@ function renderWeek(){
 
   /* day grid: one row per group, one column per day; dot area = share of the group in the day's meals */
   const dayG=DAYS.map((_,i)=>{const ds=A.ds.filter(x=>x.i===i),o={};for(const x of ds)for(const g of foodGroups(x.d))o[g.k]=(o[g.k]||0)+g.p/ds.length;return ds.length?o:null});
-  const grid=`<table class="dg"><thead><tr><td></td>${DAYS.map(d=>`<th scope="col" abbr="${d}">${d.slice(0,2)}</th>`).join('')}</tr></thead><tbody>${[['fl','Fruits et légumes'],['fec','Féculents'],['prot','Protéines']].map(([k,l])=>`<tr><th scope="row">${l}</th>${dayG.map((o,i)=>{
+  /* ring = the group's average share over the days that have a recipe */
+  const dia=p=>Math.max(6,34*Math.sqrt(p)).toFixed(1)+'px',dOn=dayG.filter(Boolean),avg=k=>dOn.reduce((a,o)=>a+(o[k]||0),0)/(dOn.length||1),showAvg=dOn.length>1;
+  const grid=`<table class="dg"><thead><tr><td></td>${DAYS.map(d=>`<th scope="col" abbr="${d}">${d.slice(0,2)}</th>`).join('')}</tr></thead><tbody>${[['fl','Fruits et légumes'],['fec','Féculents'],['prot','Protéines']].map(([k,l])=>`<tr${showAvg?` class="avg" style="--m:${dia(avg(k))}"`:''}><th scope="row"${showAvg?` title="Moyenne de la semaine : ${Math.round(avg(k)*100)} %"`:''}>${l}</th>${dayG.map((o,i)=>{
     if(!o)return`<td><i class="no" role="img" aria-label="Pas de recette"></i></td>`;const pc=Math.round((o[k]||0)*100),t=`${DAYS[i]} : ${pc?pc+' %':'absent'}`;
-    return`<td><i class="${pc?'fg-'+k:'nil'}" role="img" aria-label="${t}" title="${l}, ${t}"${pc?` style="--d:${Math.max(6,34*Math.sqrt(pc/100)).toFixed(1)}px"`:''}></i></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+    return`<td><i class="${pc?'fg-'+k:'nil'}" role="img" aria-label="${t}" title="${l}, ${t}"${pc?` style="--d:${dia(pc/100)}"`:''}></i></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
   const vr=(low,t)=>low?`<b class="low">${t}</b>`:t;
-  const gnote=`<p class="note" style="margin:0">${vr(nvg<wv||novg,`${nvg} légume${nvg>1?'s':''} différent${nvg>1?'s':''}`+(nvg<wv?`, viser ${wv}`:novg?`, ${novg} repas sans`:''))} · ${vr(kinds<want||over.length,`${kinds} sorte${kinds>1?'s':''} de féculents`+(kinds<want?`, viser ${want}`:over.length?`, ${over[0][0]} ×${over[0][1]}`:''))}${dayG.some(o=>o&&['fl','fec','prot'].some(k=>!Math.round((o[k]||0)*100)))?'<br><i class="nil"></i> groupe absent ce jour-là':''}</p>`;
+  const gnote=`<p class="note" style="margin:0">${vr(nvg<wv||novg,`${nvg} légume${nvg>1?'s':''} différent${nvg>1?'s':''}`+(nvg<wv?`, viser ${wv}`:novg?`, ${novg} repas sans`:''))} · ${vr(kinds<want||over.length,`${kinds} sorte${kinds>1?'s':''} de féculents`+(kinds<want?`, viser ${want}`:over.length?`, ${over[0][0]} ×${over[0][1]}`:''))}${showAvg?'<br><i class="mean"></i> moyenne de la semaine':''}${dayG.some(o=>o&&['fl','fec','prot'].some(k=>!Math.round((o[k]||0)*100)))?(showAvg?' · ':'<br>')+'<i class="nil"></i> groupe absent ce jour-là':''}</p>`;
   const fam=FAM.filter(m=>A.ds.some(x=>cfgOf(w,x.key).who.includes(m))),dys=c.days||[];
   const HR=[[3,'seg-ok','♥♥♥','♥♥♥'],[2,'seg-ok2','♥♥','♥♥'],[1,'seg-mid','♥','♥'],[0,'seg-no','n\'aime pas','♡'],[null,'seg-0','pas noté','?']];
   $('#meters').innerHTML=c.n?[
