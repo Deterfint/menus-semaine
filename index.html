@@ -300,6 +300,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 28px}
       <input type="search" id="rq" placeholder="Chercher une recette" aria-label="Chercher une recette">
       <span class="seg" id="rf"><button data-t="all">Toutes</button><button data-t="vege">Végé</button><button data-t="poisson">Poisson</button><button data-t="viande">Viande</button></span>
       <button class="btn p" id="newr">Nouvelle recette</button>
+      <button class="btn" id="impr">Importer</button>
     </div>
     <p class="note" id="exnote" hidden>Les recettes d'exemple se modifient ou se suppriment comme les autres.</p>
     <div class="cards" id="cards"></div>
@@ -430,7 +431,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1798559511';
+const APP_V='1798624868';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -843,12 +844,13 @@ function openRecipe(id){
     `<div class="row"><button class="btn p" data-act="edit" data-id="${esc(d.id)}">Modifier</button><button class="btn d" data-act="del" data-id="${esc(d.id)}">Supprimer</button></div>`;
   show();
 }
-function openEditor(id){
-  const d=id?S.dishes[id]:{n:'',ps:[],bs:[],lg:[],t:30,s:4,ing:[],st:''};
+function openEditor(id,draft,info){
+  const d=id?S.dishes[id]:draft||{n:'',ps:[],bs:[],lg:[],t:30,s:4,ing:[],st:''};
   pk.slot=null;
   const opt=(arr,v)=>(v&&!arr.includes(v)?[v,...arr]:arr).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
   dc.innerHTML=head(id?'Modifier la recette':'Nouvelle recette')+
   `<form class="form" id="ef" data-id="${esc(id||'')}">
+    ${info?`<p class="note w" style="margin:0">${esc(info)}</p>`:''}
     <label class="w">Nom du plat<input id="en" required value="${esc(d.n)}"></label>
     <label>Temps (min)<input type="number" id="et" min="0" value="${esc(d.t||'')}"></label>
     <label>Portions de la recette<input type="number" id="es" min="1" value="${esc(d.s||4)}"></label>
@@ -864,6 +866,46 @@ function openEditor(id){
     <div class="w row"><button class="btn p">Enregistrer</button><button type="button" class="btn" data-act="${id?'rec':'close'}" data-id="${esc(id||'')}">Annuler</button></div>
   </form>`;
   show();$('#en').focus();
+}
+
+/* import: text block written by the « recette-meny » skill in the Claude app, pasted here, then checked in the editor */
+function parseRecipe(txt){
+  const L=String(txt).replace(/\r/g,'').split('\n').map(l=>l.replace(/\*\*|^\s*#+\s*/g,'').trim());
+  const nrm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const KEY={nom:'n',temps:'t',portions:'s',restes:'lo',proteines:'ps',feculents:'bs',legumes:'lg'},d={n:'',ps:[],bs:[],lg:[],lo:false,t:0,s:4,ing:[],st:''},st=[],unk=[];let sec='',names=0;
+  const LISTS={ps:protList(),bs:baseList(),lg:vegList()};
+  for(const l of L){
+    if(l.startsWith('```')){if(sec==='p'&&st.length)break;continue}
+    if(!l)continue;const h=nrm(l.replace(/\s*:\s*$/,''));
+    if(h==='meny'){if(++names>1)break;continue}
+    if(h==='ingredients'){sec='i';continue}
+    if(h==='preparation'){sec='p';continue}
+    const m=l.match(/^([^:]{3,12}?)\s*:\s*(.*)$/),k=m&&KEY[nrm(m[1])];
+    if(k&&!sec){
+      if(k==='n')d.n=m[2];else if(k==='t'||k==='s')d[k]=parseInt(m[2],10)||d[k];else if(k==='lo')d.lo=/^oui/i.test(m[2]);
+      else for(const v of m[2].split(',').map(x=>x.trim().replace(/\.$/,'')).filter(x=>x&&!/^(aucune?|-|—)$/i.test(x))){const f=LISTS[k].find(o=>nrm(o)===nrm(v));if(!f)unk.push(v);else if(!d[k].includes(f))d[k].push(f)}
+      continue}
+    if(sec==='i')d.ing.push(parseIng(l.replace(/^[-•*]\s+/,'')));
+    else if(sec==='p')st.push(l.replace(/^(?:[-•*]|\d+[.)])\s+/,''));
+  }
+  d.st=st.join('\n');
+  return d.n&&d.ing.length?{d,unk,more:names>1}:null;
+}
+function openImport(){
+  pk.slot=null;
+  dc.innerHTML=head('Importer une recette')+`<form class="form" id="if">
+    <p class="note w" style="margin:0">Dans l'app Claude, envoie la photo de la recette, puis copie le texte obtenu et colle-le ici. Tu pourras tout vérifier avant d'enregistrer.</p>
+    <label class="w">Texte de la recette<textarea id="it" rows="9" placeholder="MENY&#10;Nom : …"></textarea></label>
+    <p class="note w low" id="im" role="alert" style="margin:0" hidden></p>
+    <div class="w row"><button type="button" class="btn p" data-act="paste">Coller</button><button class="btn">Continuer</button></div>
+  </form>`;
+  show();
+}
+function doImport(){
+  const x=parseRecipe($('#it').value),m=$('#im');
+  if(!x){m.textContent="Ce texte n'est pas une recette au format Meny : il manque le nom ou les ingrédients.";m.hidden=false;return}
+  const same=Object.values(S.dishes).some(o=>o.n.toLowerCase()===x.d.n.toLowerCase());
+  openEditor(null,x.d,['Vérifie les champs, puis enregistre.',same?'Attention, une recette porte déjà ce nom.':'',x.unk.length?'Pas dans les listes : '+x.unk.join(', ')+'. Ajoute-les avec « Autre… » si besoin.':'',x.more?'Le texte contient plusieurs recettes : seule la première est reprise.':''].filter(Boolean).join(' '));
 }
 
 const chipLab=(k,v)=>k==='r'?((S.dishes[v]||{}).n||v):cap(v);
@@ -933,6 +975,7 @@ $('#rq').addEventListener('input',e=>{rf.q=e.target.value;renderRecipes()});
 $('#rf').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){rf.t=b.dataset.t;renderRecipes()}});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(b)openRecipe(b.dataset.rec)});
 $('#newr').addEventListener('click',()=>ready()&&openEditor(null));
+$('#impr').addEventListener('click',()=>ready()&&openImport());
 $('#sdays').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=b.dataset.sk,a=new Set(shopSel()[k]||[]);
   if(b.dataset.sall!=null){setShopDays(k,b.dataset.sall==='1'?[0,1,2,3,4,5,6]:[]);return}
   const i=+b.dataset.sd;a.has(i)?a.delete(i):a.add(i);setShopDays(k,[...a])});
@@ -960,6 +1003,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
     case'clear':setSlot(pk.slot,null);dlg.close();break;
     case'rec':id?openRecipe(id):dlg.close();break;
     case'edit':openEditor(id);break;
+    case'paste':{const no=()=>{const m=$('#im');if(m){m.textContent='Collage automatique impossible : appuie longuement dans le champ, puis choisis Coller.';m.hidden=false}};if(!navigator.clipboard||!navigator.clipboard.readText){no();break}navigator.clipboard.readText().then(t=>{if($('#it')){$('#it').value=t;doImport()}},no);break}
     case'cpinv':navigator.clipboard.writeText(inviteLink()).then(()=>{$('#fmsg').textContent='Lien copié.'},()=>{$('#il').select()});break;
     case'shinv':navigator.share({title:'Meny',text:'Rejoins nos menus sur Meny :',url:inviteLink()}).catch(()=>{});break;
     case'leave':if(a.dataset.sure){try{localStorage.removeItem(LS+'-fam')}catch(e){}history.replaceState(null,'',location.pathname+'#semaine');location.reload()}else{a.dataset.sure='1';a.textContent='Confirmer : cet appareil ne sera plus synchronisé'}break;
@@ -982,6 +1026,7 @@ dc.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='jf'){const m=$('#jl').value.trim().match(/(?:#k=)?([A-Za-z0-9_-]{16,})\s*$/);if(m)joinFam(m[1]);return}
   if(e.target.id==='pf'){const v=$('#px').value.trim();if(v){setSlot(pk.slot,{x:v});dlg.close()}return}
+  if(e.target.id==='if'){doImport();return}
   if(e.target.id==='ef'){
     const n=$('#en').value.trim();if(!n)return;
     const id=e.target.dataset.id||'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
