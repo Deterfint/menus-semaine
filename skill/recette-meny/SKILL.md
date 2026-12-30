@@ -1,6 +1,6 @@
 ---
 name: recette-meny
-description: Convertit une recette (photo, scan, capture d'écran, PDF, lien ou texte) en un bloc de texte prêt à coller dans l'app familiale de menus Meny. À utiliser dès que l'utilisateur envoie la photo d'une recette ou d'une page de magazine ou de livre de cuisine, ou dit « ajoute cette recette », « convertis cette recette », « pour Meny », « pour le menu de la semaine », même s'il ne nomme pas Meny et même si le message ne contient qu'une photo de recette.
+description: Convertit une recette (photo, scan, capture d'écran, PDF, lien ou texte) en un bloc de texte prêt à coller dans l'app familiale de menus Meny, et propose des compléments pour en faire un menu complet. À utiliser dès que l'utilisateur envoie la photo d'une recette ou d'une page de magazine ou de livre de cuisine, ou dit « ajoute cette recette », « convertis cette recette », « pour Meny », « pour le menu de la semaine », même s'il ne nomme pas Meny et même si le message ne contient qu'une photo de recette.
 ---
 
 # Recette pour Meny
@@ -12,7 +12,8 @@ Meny est l'app de menus d'une famille. Son bouton Recettes > Importer lit un blo
 1. Lire toute la recette : nom, temps, portions, ingrédients, étapes. Une photo de magazine montre souvent un bout de la recette voisine : l'ignorer. Si plusieurs recettes sont complètes, faire un bloc pour chacune.
 2. Si une quantité ou un mot est illisible, ne pas l'inventer : écrire l'ingrédient sans quantité et le signaler après le bloc. Si la photo est trop floue ou coupée pour l'essentiel, demander une autre photo.
 3. Donner le bloc, seul dans un bloc de code (pour avoir le bouton Copier).
-4. Ajouter dessous, en quelques lignes, seulement ce qui est utile : ce qui a été adapté ou n'a pas pu être lu, et les compléments proposés (voir plus bas). Finir par : « Copie le bloc, puis dans Meny : Recettes > Importer > Coller. »
+4. Dessous, en quelques lignes : ce qui a été adapté ou n'a pas pu être lu, s'il y a lieu, puis « Copie le bloc, puis dans Meny : Recettes > Importer > Coller. »
+5. Terminer par les propositions pour en faire un menu complet (voir « Menu complet »).
 
 ## Format du bloc
 
@@ -64,8 +65,38 @@ Mélanger le tout avec la feta émiettée, l'huile, sel et poivre.
 - **Pâte à pinsa** : achetée toute faite, donc « 3 pâtes à pinsa » et pas de recette de pâte.
 - **Vocabulaire suisse romand** : rampon, courgette, dl.
 
-## Plat complet
+## Menu complet
 
-Un plat complet réunit un légume, un féculent et une protéine. Le fromage, les laitages et les légumineuses comptent comme protéines ; les pignons, noix et la crème, non.
+La famille planifie des repas entiers. Après chaque bloc, regarder donc si la recette suffit comme repas et proposer de quoi la compléter. Le bloc reste d'abord fidèle à la recette : c'est l'utilisateur qui choisit les ajouts.
 
-S'il manque un élément, le bloc reste fidèle à la recette et la réponse propose dessous un ou deux compléments simples avec leur quantité, qui vont avec les saveurs du plat (par exemple « 250 g de boulgour » ou « pois chiches rôtis avec les mêmes épices »). Quand l'utilisateur choisit, redonner le bloc entier mis à jour (ingrédients, étapes, temps, féculents et protéines), pour qu'il n'ait qu'une chose à copier. Si le plat est déjà complet, ne rien proposer.
+**Ce qu'il faut réunir** : une bonne part de légumes, un féculent et une protéine. Le fromage, les œufs, les laitages et les légumineuses comptent comme protéines ; les pignons, les noix et la crème, non. Juger d'après les quantités : 200 g de tomates dans un cake pour 6 ne font pas une part de légumes. La farine d'un cake ou d'une tarte fait office de féculent dans le repas.
+
+**Ce qu'il faut proposer** :
+- Il manque un élément : dire lequel en une ligne, puis donner 3 ou 4 idées numérotées, la préférée en premier avec la raison en quelques mots.
+- Il manque plusieurs éléments : proposer une combinaison complète (par exemple boulgour + pois chiches), puis une ou deux variantes pour chaque élément.
+- Le plat est déjà complet : le dire en une ligne, sans liste. Mentionner au plus une petite touche facultative.
+
+**De bonnes idées** :
+- vont avec les saveurs du plat et l'équilibrent : du frais et du croquant avec un plat riche ou salé, du doux avec des épices ;
+- sont de saison en Suisse à la date du jour ;
+- sont variées : pas seulement une salade verte. Penser aux carottes à l'orange, au fenouil et à la pomme, aux betteraves aux noix, au chou rouge, aux légumes rôtis, à une soupe ;
+- sont végétariennes, simples, et se préparent si possible pendant la cuisson du plat ;
+- se gardent bien si le plat est prévu pour des restes ;
+- ont des quantités calculées pour les portions de la recette.
+
+Exemple, pour un cake salé au fromage et aux olives pour 6 :
+
+> Il manque une vraie part de légumes. Pour en faire un menu complet :
+> 1. **Carottes râpées à l'orange** (ma préférée, fraîche et douce) : 800 g carottes, 1 orange, 2 c. à s. huile d'olive
+> 2. **Betteraves aux noix** : 600 g betteraves cuites, 40 g noix, 1 échalote, vinaigrette à la moutarde
+> 3. **Fenouil et pomme** : 2 fenouils, 1 pomme, citron, huile d'olive
+>
+> Dis-moi un numéro et je te redonne la recette complète.
+
+**Quand l'utilisateur choisit** (un numéro, un mot, ou sa propre idée), redonner le bloc entier, prêt à copier :
+- ajouter tous les ingrédients du complément, assaisonnement compris ; si un ingrédient est déjà dans la liste, augmenter sa quantité au lieu de le répéter, et préciser dans les étapes combien va où ;
+- ajouter son étape au bon moment, par exemple « Pendant la cuisson, … » ;
+- mettre à jour Protéines, Féculents, Légumes et, si nécessaire, Temps ;
+- ajouter le complément au nom seulement s'il fait partie du plat (« Choux rôtis, boulgour et pois chiches »), pas pour un accompagnement servi à côté.
+
+Si l'utilisateur ne veut pas d'ajout, le premier bloc suffit. S'il demande d'autres idées, en donner de nouvelles.
