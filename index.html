@@ -431,7 +431,7 @@ if(!SYNC)status('Données enregistrées sur cet appareil (partage familial pas e
 else if(!fam)status('Données enregistrées sur cet appareil. Active le partage familial pour synchroniser.');
 else status('Synchronisation…');
 /* new version published? reload with a fresh address (bypasses the cached page, e.g. the iPhone home-screen app) */
-const APP_V='1798624868';
+const APP_V='1798656693';
 async function checkVersion(){try{const t=await(await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text(),m=t.match(/APP_V\s*=\s*'(\d+)'/);
   if(m&&m[1]!==APP_V&&sessionStorage.getItem('meny-v')!==m[1]){sessionStorage.setItem('meny-v',m[1]);location.replace(location.pathname+(fam?'?k='+fam+'&':'?')+'v='+m[1]+location.hash)}}catch(e){}}
 checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
@@ -915,17 +915,39 @@ function multiField(k,label,list,vals,extra){
       <div class="row" style="margin:4px 0 8px"><select id="s-${k}" style="flex:1 1 12em"><option value="">Ajouter…</option>${list.map(v=>`<option value="${esc(v)}">${esc(chipLab(k,v))}</option>`).join('')}${k==='r'?'':'<option value="__autre">Autre…</option>'}</select>${extra||''}</div>
       <div class="row" id="o-${k}" hidden style="margin:0 0 8px">${k==='p'?'<select id="xt-p" aria-label="Type de protéine" style="flex:0 1 9em"><option value="vege">Végétale</option><option value="poisson">Poisson</option><option value="viande">Viande</option></select>':''}<input id="x-${k}" placeholder="Nouvel élément" aria-label="Nouvel élément : ${label}" style="flex:1 1 11em"><button type="button" class="btn" data-act="addx" data-k="${k}">Ajouter à la liste</button></div>
       <div class="vg k-${k}" id="g-${k}">${vals.map(v=>chip(k,v)).join('')}</div>
-      <p class="note" id="n-${k}" style="margin:6px 0 0"${vals.length?' hidden':''}>Rien de choisi.</p></div>`;
+      <p class="note" id="n-${k}" style="margin:6px 0 0"${vals.length?' hidden':''}>Rien de choisi.</p>${k==='r'?'':`<p class="note" id="a-${k}" role="status" style="margin:6px 0 0" hidden></p>`}</div>`;
 }
 function addChips(k,list){const box=$('#g-'+k);for(const v of list){if(![...box.children].some(x=>x.dataset.val===v))box.insertAdjacentHTML('beforeend',chip(k,v))}$('#n-'+k).hidden=!!box.children.length}
 const chipVals=k=>[...document.querySelectorAll(`#g-${k} [data-chip]`)].map(b=>b.dataset.val);
+/* an item chosen in the editor also goes into the ingredients unless one already matches:
+   name → [quantity for 4, unit, ingredient, words that show it is already there] */
+const ADDI={
+ p:{'légumineuses':[240,'g','légumineuses',/légumineuse|lentille|pois chiche|haricots? (?!vert)|haricots?$|fève|edamame|falafel|houmous/],'œufs':[4,'','œufs',/^(?!.*(nouille|pâtes)).*(œuf|oeuf)/],
+  'fromage':[150,'g','fromage',/fromage|gruyère|mozzarella|parmesan|feta|féta|halloumi|ricotta|mascarpone|emmental|comté|chèvre|cheddar|raclette|sbrinz|burrata|pecorino|tomme|vacherin|gorgonzola/],'tofu':[400,'g','tofu',/tofu/],'légumes seuls':null,
+  'poisson':[500,'g','poisson',/poisson|saumon|thon|cabillaud|truite|crevette|sardine|maquereau/],'volaille':[500,'g','volaille',/volaille|poulet|dinde/],'viande rouge':[500,'g','viande rouge',/viande rouge|bœuf|boeuf|veau|agneau|viande hachée|steak/],'porc':[500,'g','porc',/porc|jambon|lardon|saucisse|chorizo|cervelas/]},
+ b:{'blé / épeautre / orge':[300,'g','blé',/(^| )(blé|ebly|épeautre|orge)/],'boulgour':[300,'g','boulgour',/boulgour/],'crêpes / galettes':[8,'','crêpes',/crêpe|galette/],'gnocchis':[800,'g','gnocchis',/gnocchi/],'nouilles asiatiques':[300,'g','nouilles asiatiques',/nouille/],'pain':[300,'g','pain',/(^| )(pain|baguette|bagel|pita)/],
+  'pâte à pizza':[1,'','pâte à pizza',/pizza|pinsa/],'pâte à tarte':[1,'','pâte à tarte',/pâte (à tarte|à gâteau|à quiche|brisée|feuilletée)/],'pâtes':[400,'g','pâtes',/pâtes|spaghetti|capellini|linguine|tagliatelle|penne|tortellini|lasagne|malloreddus|macaroni|cornettes|fusilli/],'patate douce':[800,'g','patate douce',/patates? douce/],'polenta':[250,'g','polenta',/polenta/],
+  'pommes de terre':[1000,'g','pommes de terre',/pommes? de terre/],'quinoa':[250,'g','quinoa',/quinoa/],'riz':[300,'g','riz',/^(?!.*(vinaigre|nouille|galette|farine)).*(^| )(riz|risotto)/],'semoule / céréales':[300,'g','semoule',/semoule|couscous|céréale/],'tortillas / wraps':[8,'','tortillas',/tortilla|wrap/]},
+ v:{'chou-fleur':[1,''],'pois mange-tout':[300,'g'],'haricots verts':[400,'g'],'petits pois':[300,'g'],'carottes':[4,''],'courgettes':[2,''],'poireaux':[2,''],'brocoli':[1,''],'épinards':[400,'g'],'tomates':[4,''],'poivrons':[2,''],'champignons':[250,'g'],'chou':[1,''],'salade':[1,'','salade',/laitue|rampon|roquette|mesclun|mâche/],'concombre':[1,''],'aubergines':[2,''],'courge':[800,'g'],'céleri':[200,'g'],'fenouil':[2,''],'betteraves':[400,'g'],'asperges':[500,'g'],'avocat':[2,''],'maïs':[200,'g'],'radis':[100,'g'],'artichauts':[4,''],'navets':[4,''],'patate douce':[800,'g']}};
+function addIng(k,v){
+  const a=ADDI[k]&&ADDI[k][v];if(k==='r'||a===null)return;
+  const ta=$('#ei'),ing=ta.value.split('\n').map(x=>x.trim()).filter(Boolean).map(parseIng),[q,u,n=v,rx]=a||[null,''],stem=norm(v).replace(/[sx]$/,'');
+  const there=(k==='v'&&detectVeg(ing).includes(v))||ing.some(g=>rx&&rx.test(g.n.toLowerCase())||(!rx&&k!=='v'||!a)&&norm(g.n).includes(stem));
+  const out=$('#a-'+k);if(there){out.hidden=true;return}
+  const x=q==null?null:q*(+$('#es').value||4)/4,line=ingText({q:x==null?null:u==='g'?Math.max(10,Math.round(x/10)*10):Math.max(1,Math.round(x)),u,n});
+  ta.value=(ta.value.trimEnd()+'\n'+line).trimStart();
+  const c=[...$('#g-'+k).children].find(c=>c.dataset.val===v);if(c)c.dataset.line=line;
+  out.textContent=`Ajouté aux ingrédients : ${line}. ${q==null?'Quantité à compléter':'Quantité à adapter'} plus bas.`;out.hidden=false;
+}
+/* removing the item takes its line away too, if nobody edited it */
+function dropIng(k,line){const ta=$('#ei'),L=ta.value.split('\n'),i=L.lastIndexOf(line);if(i>=0){L.splice(i,1);ta.value=L.join('\n')}$('#a-'+k).hidden=true}
 function addOther(k){
   const i=$('#x-'+k),v=i.value.trim().toLowerCase();if(!v)return;
   if(k==='p'&&!protList().includes(v))setSettings({xp:{...(S.settings.xp||{}),[v]:$('#xt-p').value}});
   if(k==='b'&&!baseList().includes(v))setSettings({xb:[...(S.settings.xb||[]),v]});
   if(k==='v'&&!vegList().includes(v))setSettings({xv:[...(S.settings.xv||[]),v]});
   const sel=$('#s-'+k);if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=cap(v);sel.insertBefore(o,sel.lastElementChild)}
-  addChips(k,[v]);i.value='';$('#o-'+k).hidden=true;
+  addChips(k,[v]);addIng(k,v);i.value='';$('#o-'+k).hidden=true;
 }
 /* events */
 $('#prev').onclick=()=>{cur=keyOf(addDays(fromKey(cur),-7));render()};
@@ -994,7 +1016,7 @@ $('#start').addEventListener('click',e=>{const a=e.target.closest('[data-act]');
 dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}
   const p=e.target.closest('[data-pick]');if(p){setSlot(pk.slot,{d:p.dataset.pick});dlg.close();return}
   const f=e.target.closest('[data-pt]');if(f){pk.t=f.dataset.pt;$('#pt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===f));drawPickList();return}
-  const ch=e.target.closest('[data-chip]');if(ch){const k=ch.dataset.chip;ch.remove();$('#n-'+k).hidden=!!$('#g-'+k).children.length;return}
+  const ch=e.target.closest('[data-chip]');if(ch){const k=ch.dataset.chip;ch.remove();if(ch.dataset.line)dropIng(k,ch.dataset.line);$('#n-'+k).hidden=!!$('#g-'+k).children.length;return}
   const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id;
   switch(a.dataset.act){
     case'close':dlg.close();break;
@@ -1018,7 +1040,7 @@ dc.addEventListener('change',e=>{
   if(cf&&pk.slot){if(cf==='who')setWho(pk.slot,e.target.dataset.m,e.target.checked);else setCfg(pk.slot,{[cf]:cfVal(e.target)});const c=cfgOf(wk(cur),pk.slot);const ni=dc.querySelector('[data-cf=n]');if(ni)ni.value=c.n;
     dc.querySelectorAll('[data-on]').forEach(x=>x.hidden=!c.on);dc.querySelector('[data-lp]').hidden=!(c.on&&c.lo);$('#pbody').hidden=!c.on;return}
   const m=e.target.id.match(/^s-([pbvr])$/);
-  if(m){const k=m[1],v=e.target.value;e.target.value='';if(v==='__autre'){$('#o-'+k).hidden=false;$('#x-'+k).focus()}else if(v)addChips(k,[v])}
+  if(m){const k=m[1],v=e.target.value;e.target.value='';if(v==='__autre'){$('#o-'+k).hidden=false;$('#x-'+k).focus()}else if(v){addChips(k,[v]);addIng(k,v)}}
 });
 dc.addEventListener('keydown',e=>{const m=e.target.id.match(/^x-([pbv])$/);if(m&&e.key==='Enter'){e.preventDefault();addOther(m[1])}});
 dc.addEventListener('input',e=>{if(e.target.id==='pq'){pk.q=e.target.value;drawPickList()}});
